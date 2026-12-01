@@ -21,6 +21,11 @@ prepと両segmentをProcessingRunInputで結び付ける。新しいテーブル
 暗黙に別の提示や最新の提示へ回答を付け替えない。
 
 原画像は元byteのまま埋め込み、解析入力と同じ座標の輪郭と二値maskを表示する。
+`prep._inspect()`と#122の`mobile._render()`に揃え、原画像は全体確認用の別枠にし、
+輪郭・maskの写真背景にはprepを使う。prepはEXIFの回転・反転を適用せず元の画素配列を縮小し、
+EXIF指定のない画像を出力する（`prep-pixels-exif-1`）。通常のJPEGのEXIF指定は
+原画像のbyteを維持して受け付ける。原画像の表示方向をprep背景やmaskへ持ち込まない。
+MPOの回転・反転指定は共通の`review_html._image_media()`の既存契約どおり拒否する。
 複数番号12.5MB、単一番号50MBの上限、実復号、SHA、外部参照なし、CSPを既存実装で検証する。
 回答対象の非空領域にキーを振り、欠測・除外理由は参考表示に分ける。
 

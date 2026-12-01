@@ -1,4 +1,6 @@
+import base64
 import copy
+import io
 import json
 import os
 from datetime import UTC, datetime, timedelta
@@ -7,11 +9,12 @@ from pathlib import Path
 import numpy as np
 import pytest
 from bench.issue180 import review
+from PIL import Image
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from colorstats import retention
-from colorstats.analyze import region_policy, segment, segment_models
+from colorstats.analyze import prep, region_policy, segment, segment_models
 from colorstats.schema.models import Asset, ProcessingRun, ProcessingRunInput, Retention
 from tests.test_queue import asset as asset
 from tests.test_queue import database as database
@@ -21,11 +24,48 @@ from tests.test_segment import payload as payload
 from tests.test_segment_db import prep_source as prep_source
 
 
+@pytest.mark.parametrize("orientation", range(2, 9))
+def test_exif_original_keeps_bytes_and_prep_mask_coordinates(tmp_path, orientation):
+    pixels = np.zeros((6, 8, 3), dtype=np.uint8)
+    pixels[:, :3, 0] = 255
+    pixels[:, 3:, 2] = 255
+    image = Image.fromarray(pixels)
+    exif = image.getexif()
+    exif[274] = orientation
+    raw_path = tmp_path / "original.jpg"
+    image.save(raw_path, quality=100, subsampling=0, exif=exif)
+    raw = raw_path.read_bytes()
+    with Image.open(io.BytesIO(raw)) as original:
+        expected = np.array(original.convert("RGB"))
+    prepared = prep._inspect(raw_path)["resized"]
+    np.testing.assert_array_equal(np.array(prepared), expected)
+    stream = io.BytesIO()
+    prepared.save(stream, format="JPEG", quality=90, optimize=True)
+    photo = review._uri(stream.getvalue())
+    source = review._uri(raw)
+    assert base64.b64decode(source.split(",", 1)[1]) == raw
+    with Image.open(io.BytesIO(base64.b64decode(photo.split(",", 1)[1]))) as background:
+        assert background.size == (8, 6)
+        assert background.getexif().get(274, 1) == 1
+        assert np.array(background)[:, :2, 0].mean() > np.array(background)[:, :2, 2].mean()
+    mask = expected[:, :, 0] > expected[:, :, 2]
+    uri = review.mobile.mask_uri(mask, prepared.size)
+    with Image.open(io.BytesIO(base64.b64decode(uri.split(",", 1)[1]))) as shown:
+        assert shown.size == prepared.size
+        np.testing.assert_array_equal(np.array(shown) != 0, mask)
+
+
 @pytest.fixture
-def presentation(queue, asset, regional_payload, prep_source, tmp_path, monkeypatch):
+def presentation(queue, asset, regional_payload, prep_source, tmp_path, monkeypatch, request):
     payload = regional_payload
     raw = tmp_path / "raw.png"
     raw.write_bytes(Path(payload["input_path"]).read_bytes())
+    if orientation := getattr(request, "param", None):
+        with Image.open(raw) as original:
+            exif = original.getexif()
+            exif[274] = orientation
+            raw = tmp_path / "raw.jpg"
+            original.convert("RGB").save(raw, exif=exif)
     with Session(queue.engine) as session, session.begin():
         original = session.get(Asset, asset)
         original.storage_path = str(raw)
@@ -69,6 +109,24 @@ def presentation(queue, asset, regional_payload, prep_source, tmp_path, monkeypa
     output = tmp_path / "presentation"
     mapping = review.build(queue.engine, path, segment._hash(path), output, host="fixture")
     return output, mapping, manifest
+
+
+@pytest.mark.skipif(not os.environ.get("TEST_DATABASE_URL"), reason="隔離DB専用")
+@pytest.mark.parametrize("presentation", [6, 8], indirect=True)
+def test_exif_presentation_uses_prep_background_and_preserves_original(queue, presentation):
+    directory, mapping, manifest = presentation
+    assert review.validate_delivery(queue.engine, directory,
+                                    mapping["presentation_run_id"]) == mapping
+    with Session(queue.engine) as session:
+        sample = manifest["samples"][0]
+        asset = session.get(Asset, sample["asset_id"])
+        old = session.get(ProcessingRun, sample["old_run_id"])
+        original = review._uri(Path(asset.storage_path).read_bytes())
+        photo = review._uri(Path(old.parameters["payload"]["input_path"]).read_bytes())
+    content = (directory / mapping["files"][0]["file"]).read_text("utf-8")
+    assert review.image_tag(original, "原画像", "raw") in content
+    assert f"--photo:url('{photo}')" in content
+    assert original != photo
 
 
 @pytest.mark.skipif(not os.environ.get("TEST_DATABASE_URL"), reason="隔離DB専用")

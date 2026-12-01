@@ -73,8 +73,6 @@ def _read(session, asset, path, kind, host, sources, expected=None):
 
 def _uri(raw):
     with Image.open(io.BytesIO(raw)) as image:
-        if image.getexif().get(274, 1) != 1:
-            raise ValueError("原画像とprepの向きが一致しません")
         media = _image_media(image)
     uri = f"data:image/{media};base64," + base64.b64encode(raw).decode()
     _check_image(uri, _sha(raw))
