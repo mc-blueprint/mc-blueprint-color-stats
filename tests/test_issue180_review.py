@@ -1,0 +1,164 @@
+import copy
+import json
+import os
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+
+import numpy as np
+import pytest
+from bench.issue180 import review
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from colorstats import retention
+from colorstats.analyze import region_policy, segment, segment_models
+from colorstats.schema.models import Asset, ProcessingRun, ProcessingRunInput, Retention
+from tests.test_queue import asset as asset
+from tests.test_queue import database as database
+from tests.test_queue import queue as queue
+from tests.test_region_policy import regional_payload as regional_payload
+from tests.test_segment import payload as payload
+from tests.test_segment_db import prep_source as prep_source
+
+
+@pytest.fixture
+def presentation(queue, asset, regional_payload, prep_source, tmp_path, monkeypatch):
+    payload = regional_payload
+    raw = tmp_path / "raw.png"
+    raw.write_bytes(Path(payload["input_path"]).read_bytes())
+    with Session(queue.engine) as session, session.begin():
+        original = session.get(Asset, asset)
+        original.storage_path = str(raw)
+        original.sha256 = segment._hash(raw)
+        original.width, original.height = 8, 6
+        original.quality = {"metadata": {"issue180_evaluation": {
+            "seed": 20261201, "sample_count": 1, "candidate_count": 1,
+            "selection_sha256": "c" * 64,
+            "plan_sha256": "a" * 64, "code_commit": "b" * 40,
+            "number": 1, "stratum": "soil_grass"}}}
+        retention.register_asset(session, original, {}, "fixture")
+        retention.register_file(session, asset, "fixture", payload["input_path"], "derived")
+
+    def predict(*args):
+        semantic = np.full((6, 8), 29, dtype=np.uint8)
+        semantic[:, :4] = 9
+        return semantic, [(label, np.ones((6, 8), dtype=bool), 0.8)
+                          for label in payload["prompts"]], {}
+
+    payload["prompts"] = {"ground_grass": "grass", "ground_soil": "soil"}
+    payload["host"] = "fixture"
+    monkeypatch.setattr(segment_models, "predict_regions", predict)
+    ids = []
+    for method in (region_policy.METHOD, region_policy.GROUND_METHOD):
+        current = {**payload, "method": method,
+                   "output_path": str(tmp_path / f"{method}.json")}
+        queue.enqueue("segment", asset, segment.config_hash(current), current)
+        claim = queue.claim(("segment",))
+        result = segment.prepare(claim)
+        ids.append(queue.complete(claim, result.info,
+                                 lambda s, run, data=result.data: segment.register(s, run, data),
+                                 result.files))
+    manifest = {"format": review.TEMPLATE, "seed": 20261201, "plan_sha256": "a" * 64,
+                "candidate_count": 1, "sample_count": 1, "selection_sha256": "c" * 64,
+                "code_commit": "b" * 40, "samples": [{
+                    "number": 1, "stratum": "soil_grass", "asset_id": str(asset),
+                    "raw_sha256": segment._hash(raw), "prep_run_id": str(prep_source),
+                    "old_run_id": str(ids[0]), "new_run_id": str(ids[1])}]}
+    path = tmp_path / "manifest.json"
+    path.write_bytes(review._json(manifest))
+    output = tmp_path / "presentation"
+    mapping = review.build(queue.engine, path, segment._hash(path), output, host="fixture")
+    return output, mapping, manifest
+
+
+@pytest.mark.skipif(not os.environ.get("TEST_DATABASE_URL"), reason="隔離DB専用")
+def test_presentation_is_deterministic_and_reply_does_not_change_acceptance(
+    queue, asset, presentation, tmp_path,
+):
+    directory, mapping, manifest = presentation
+    assert review.validate_delivery(queue.engine, directory,
+                                    mapping["presentation_run_id"]) == mapping
+    assert mapping["image_count"] == 1 and mapping["keys"]
+    with Session(queue.engine) as session:
+        before = copy.deepcopy(session.get(Asset, asset).quality)
+        run = session.get(ProcessingRun, mapping["presentation_run_id"])
+        assert session.scalar(select(func.count()).select_from(ProcessingRunInput).where(
+            ProcessingRunInput.run_id == run.id)) == 3
+        cards1 = review._render(session, manifest, "fixture")[0]
+        cards2 = review._render(session, manifest, "fixture")[0]
+        assert cards1 == cards2
+    text = "全画像・全提示領域確認済み\n" + "\n".join(
+        f"{key}: 曖昧；合成" for key in mapping["keys"])
+    rid = review.record_reply(queue.engine, directory, mapping["presentation_run_id"],
+                              text, tmp_path / "answers.json")
+    with Session(queue.engine) as session:
+        result = session.get(ProcessingRun, rid)
+        assert result.parameters["presentation_run_id"] == mapping["presentation_run_id"]
+        assert session.get(ProcessingRunInput, (rid, run.id)) is not None
+        assert session.get(Asset, asset).quality == before
+
+
+@pytest.mark.skipif(not os.environ.get("TEST_DATABASE_URL"), reason="隔離DB専用")
+@pytest.mark.parametrize("tamper", ["html", "mapping", "manifest", "raw", "expiry"])
+def test_delivery_rejects_changed_files_and_expiry(queue, asset, presentation, tamper):
+    directory, mapping, _ = presentation
+    if tamper == "expiry":
+        with Session(queue.engine) as session, session.begin():
+            session.scalar(select(Retention).where(Retention.asset_id == asset)).expires_at = (
+                datetime.now(UTC) - timedelta(seconds=1))
+    elif tamper == "raw":
+        with Session(queue.engine) as session:
+            Path(session.get(Asset, asset).storage_path).write_bytes(b"modified")
+    else:
+        name = {"html": mapping["files"][0]["file"], "mapping": "number-map.json",
+                "manifest": "evaluation-manifest.json"}[tamper]
+        path = directory / name
+        path.write_bytes(path.read_bytes() + b" ")
+    with pytest.raises((ValueError, PermissionError)):
+        review.validate_delivery(queue.engine, directory, mapping["presentation_run_id"])
+
+
+@pytest.mark.skipif(not os.environ.get("TEST_DATABASE_URL"), reason="隔離DB専用")
+@pytest.mark.parametrize("field", ["seed", "candidate_count", "plan_sha256",
+                                  "selection_sha256", "stratum"])
+def test_manifest_cannot_replace_acquisition_facts(queue, presentation, tmp_path, field):
+    _, _, manifest = presentation
+    if field == "stratum":
+        manifest["samples"][0][field] = "snow"
+    else:
+        manifest[field] = 2 if field in {"seed", "candidate_count"} else "d" * 64
+    path = tmp_path / "forged-manifest.json"
+    path.write_bytes(review._json(manifest))
+    with pytest.raises(ValueError, match="DB固定"):
+        review.build(queue.engine, path, segment._hash(path), tmp_path / "forged", host="fixture")
+
+
+@pytest.mark.skipif(not os.environ.get("TEST_DATABASE_URL"), reason="隔離DB専用")
+def test_modifying_html_and_number_map_together_cannot_replace_db(queue, presentation):
+    directory, mapping, _ = presentation
+    page = directory / mapping["files"][0]["file"]
+    page.write_bytes(page.read_bytes().replace(b"<article", b"<article hidden", 1))
+    mapping["files"][0]["sha256"] = segment._hash(page)
+    (directory / "number-map.json").write_text(json.dumps(mapping), encoding="utf-8")
+    with pytest.raises(ValueError, match="DB固定SHA"):
+        review.validate_delivery(queue.engine, directory, mapping["presentation_run_id"])
+
+
+@pytest.mark.parametrize("suffix", ["", "1/raw/grass/0: 正しい\n1/raw/grass/0: 正しい",
+                                   "1/raw/grass/0: 採用", "2/raw/grass/0: 正しい"])
+def test_reply_requires_all_regions_without_duplicates_or_implicit_acceptance(suffix):
+    with pytest.raises(ValueError):
+        review.parse_reply("全画像・全提示領域確認済み\n" + suffix, ["1/raw/grass/0"])
+
+
+def test_reply_preserves_three_values_and_reason():
+    keys = ["1/raw/grass/0", "1/old/grass/0", "1/new/grass/0"]
+    text = "全画像・全提示領域確認済み\n" + "\n".join(
+        f"{key}: {value}；境界\u2028の指摘"
+        for key, value in zip(keys, ["正しい", "誤り", "曖昧"], strict=True))
+    # 領域返信は行単位。改行と解釈される文字を理由に含む場合は不備として返す。
+    with pytest.raises(ValueError):
+        review.parse_reply(text, keys)
+    result = review.parse_reply(text.replace("\u2028", " "), keys)
+    assert [result[key]["verdict"] for key in keys] == ["正しい", "誤り", "曖昧"]
+    assert all(result[key]["reason"] == "境界 の指摘" for key in keys)
