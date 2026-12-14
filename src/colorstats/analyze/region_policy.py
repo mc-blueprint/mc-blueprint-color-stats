@@ -13,6 +13,14 @@ METHOD = "oneformer-region-v1"
 VERSION = "region-policy-v1"
 GROUND_METHOD = "oneformer-ground-evidence-v2"
 GROUND_VERSION = "region-policy-v2"
+GROUND_V3_METHOD = "oneformer-ground-evidence-v3"
+GROUND_V3_VERSION = "region-policy-v3"
+GROUND_VERSIONS = (GROUND_VERSION, GROUND_V3_VERSION)
+METHOD_VERSIONS = {
+    METHOD: VERSION,
+    GROUND_METHOD: GROUND_VERSION,
+    GROUND_V3_METHOD: GROUND_V3_VERSION,
+}
 OOM_REASON = "region-policy-v1 GPU_OOM"
 REPOSITORY = "shi-labs/oneformer_ade20k_swin_large"
 REVISION = "4a5bac8e64f82681a12db2e151a4c2f4ce6092b2"
@@ -34,21 +42,24 @@ TERRAIN = {"ground_soil", "ground_grass", "rock_face", "rock_scree", "sand", "sn
 
 def policy_hash(version=VERSION):
     """許容クラス・親役割・座標復元の固定仕様のSHA-256。"""
-    return _digest({"version": version, "parent_table": parent_table_reference(version),
-                    "parents": PARENTS,
-                    "terrain": sorted(TERRAIN), "transform": TRANSFORM,
-                    "class_info_sha256": (_hash(Path(__file__).with_name("oneformer-classes.json"))
-                                          if version == VERSION else _digest(json.loads(
-                                              Path(__file__).with_name(
-                                                  "oneformer-classes.json").read_text("utf-8")))),
-                    "versions": {"transformers": "4.57.6", "torch": "2.11.0"}})
+    spec = {"version": version, "parent_table": parent_table_reference(version),
+            "parents": PARENTS,
+            "terrain": sorted(TERRAIN), "transform": TRANSFORM,
+            "class_info_sha256": (_hash(Path(__file__).with_name("oneformer-classes.json"))
+                                  if version == VERSION else _digest(json.loads(
+                                      Path(__file__).with_name(
+                                          "oneformer-classes.json").read_text("utf-8")))),
+            "versions": {"transformers": "4.57.6", "torch": "2.11.0"}}
+    if version == GROUND_V3_VERSION:
+        spec["legacy_parent_table"] = parent_table_reference(VERSION)
+    return _digest(spec)
 
 
 def parent_table_reference(version=VERSION):
     """粗いsemantic親と部位候補の対応表を版とSHAで識別する。"""
-    if version not in (VERSION, GROUND_VERSION):
+    if version not in (VERSION, GROUND_VERSION, GROUND_V3_VERSION):
         raise ValueError("未対応のregion-policy版です")
-    table = GROUND_TABLE if version == GROUND_VERSION else PARENT_TABLE
+    table = GROUND_TABLE if version in GROUND_VERSIONS else PARENT_TABLE
     return {"version": table["version"], "sha256": _digest(table)}
 
 
@@ -84,13 +95,15 @@ def constrain(class_map, rows, labels, *, version=VERSION):
 
     scoreは競合解消に用いない。同親は和集合、異なるroleの残存交差は全てvoid。
     v2は粗い地表親だけの支持をcoarse_supportとしてvoidに残す。
+    v3はv2の制約に加え、旧許容表（ade-role-parents-v2）で複数roleが同時支持した画素を
+    単独roleへ自動昇格させずconflictとして保持する。
     入力は変更しない。sky/person/対象外を含む全面欠測も成功として診断を返す。
     """
     if (class_map.ndim != 2 or not np.issubdtype(class_map.dtype, np.integer)
             or np.any((class_map < 0) | (class_map >= 150))):
         raise ValueError("semantic mapは0〜149の整数モデルIDで指定してください")
     parent_table_reference(version)
-    allow = GROUND_TABLE["allow"] if version == GROUND_VERSION else ALLOW
+    allow = GROUND_TABLE["allow"] if version in GROUND_VERSIONS else ALLOW
     coarse = np.zeros(class_map.shape, dtype=bool)
     masks = {}
     raw = np.zeros(class_map.shape, dtype=bool)
@@ -98,6 +111,8 @@ def constrain(class_map, rows, labels, *, version=VERSION):
         domain = "real_terrain/" if label in TERRAIN else "real_building/"
         role = PARENTS.get(label, domain + label)
         masks.setdefault(role, np.zeros(class_map.shape, dtype=bool))
+    legacy_masks = ({role: np.zeros(class_map.shape, dtype=bool) for role in masks}
+                    if version == GROUND_V3_VERSION else None)
     for label, mask, _ in rows:
         if label not in labels or mask.dtype != np.bool_ or mask.shape != class_map.shape:
             raise ValueError("候補maskのラベル・寸法・型が不正です")
@@ -105,20 +120,29 @@ def constrain(class_map, rows, labels, *, version=VERSION):
         domain = "real_terrain/" if label in TERRAIN else "real_building/"
         role = PARENTS.get(label, domain + label)
         supported = np.isin(class_map, allow.get(label, []))
-        if version == GROUND_VERSION:
-            coarse |= mask & np.isin(class_map, ALLOW.get(label, [])) & ~supported
+        if version in GROUND_VERSIONS:
+            legacy_supported = np.isin(class_map, ALLOW.get(label, []))
+            coarse |= mask & legacy_supported & ~supported
+            if legacy_masks is not None:
+                legacy_masks[role] |= mask & legacy_supported
         masks[role] |= mask & supported
     count = np.zeros(class_map.shape, dtype=np.uint16)
     for mask in masks.values():
         count += mask
-    conflict = count > 1
+    retained_conflict = np.zeros(class_map.shape, dtype=bool)
+    if legacy_masks is not None:
+        legacy_count = np.zeros(class_map.shape, dtype=np.uint16)
+        for mask in legacy_masks.values():
+            legacy_count += mask
+        retained_conflict = (count == 1) & (legacy_count > 1)
+    conflict = (count > 1) | retained_conflict
     for mask in masks.values():
         mask[conflict] = False
-    effective = count == 1
+    effective = (count == 1) & ~conflict
     reasons = {"sky": class_map == 2, "person": class_map == 12,
                "conflict": conflict, "semantic_mismatch": raw & (count == 0)
                & ~np.isin(class_map, [2, 12]), "void": ~effective}
-    if version == GROUND_VERSION:
+    if version in GROUND_VERSIONS:
         reasons["coarse_support"] = coarse & ~effective & ~conflict
         reasons["semantic_mismatch"] &= ~reasons["coarse_support"]
     metrics = {"pixels": int(class_map.size), "raw_pixels": int(raw.sum()),
@@ -129,6 +153,8 @@ def constrain(class_map, rows, labels, *, version=VERSION):
                "semantic_pixels": {key: int(reasons[key].sum()) for key in ("sky", "person")},
                "void_pixels": int((~effective).sum()),
                "missing_roles": sorted(role for role, mask in masks.items() if not mask.any())}
+    if version == GROUND_V3_VERSION:
+        metrics["legacy_conflict_retained_pixels"] = int(retained_conflict.sum())
     return masks, reasons, metrics
 
 
@@ -136,9 +162,11 @@ def save_artifacts(target, token, class_map, rows, labels, parameters, *, exclus
     """PNGと除外理由を試行専用に保存し、論理path/SHA付き契約と公開対象列を返す。"""
     from colorstats.analyze import visible_wall
 
-    visible = parameters.get("payload", {}).get("method") == visible_wall.METHOD
-    version = (GROUND_VERSION if parameters.get("payload", {}).get("method") == GROUND_METHOD
-               else VERSION)
+    method = parameters.get("payload", {}).get("method")
+    visible = method == visible_wall.METHOD
+    if not visible and method not in METHOD_VERSIONS:
+        raise ValueError("未対応のsegment methodです")
+    version = VERSION if visible else METHOD_VERSIONS[method]
     masks, reasons, metrics = (visible_wall.constrain(class_map, rows, labels, exclusion_rows)
                                if visible else constrain(class_map, rows, labels, version=version))
     files = []
@@ -176,7 +204,7 @@ def reference(run):
     if policy is None:
         from colorstats.analyze.visible_wall import METHOD as WALL_METHOD
 
-        if run.parameters.get("payload", {}).get("method") in (METHOD, GROUND_METHOD, WALL_METHOD):
+        if run.parameters.get("payload", {}).get("method") in (*METHOD_VERSIONS, WALL_METHOD):
             raise ValueError("新segment runにregion_policyがありません")
         return None
     result = json.loads(json.dumps(policy))
@@ -202,7 +230,7 @@ def load_masks(payload):
     expected_hash = visible_wall.policy_hash() if visible else policy_hash(version)
     if payload.get("mask_path") or payload.get("person_mask"):
         raise ValueError("新policyに別のmaskを重ねず、新segment runへ固定してください")
-    if (policy["version"] not in (VERSION, GROUND_VERSION, visible_wall.VERSION)
+    if (policy["version"] not in (VERSION, GROUND_VERSION, GROUND_V3_VERSION, visible_wall.VERSION)
             or policy["policy_hash"] != expected_hash
             or policy.get("parent_table") != parent_table_reference(version)
             or policy["run_id"] != str(payload["region_run_id"])

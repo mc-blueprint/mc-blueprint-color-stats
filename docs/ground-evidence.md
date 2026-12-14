@@ -3,9 +3,12 @@
 ## 版と採択
 
 `segment`のmethodを明示的に`oneformer-ground-evidence-v2`にすると、
-`region-policy-v2`／`ade-role-parents-v3`で処理する。既存の
-`oneformer-region-v1`／`region-policy-v1`／`ade-role-parents-v2`と
-可視壁材policyの処理・hashは変更しない。過去runの更新や移行はしない。
+`region-policy-v2`／`ade-role-parents-v3`で処理する。
+`oneformer-ground-evidence-v3`を指定すると、`region-policy-v3`／`ade-role-parents-v3`で処理し、
+v2の制約に加えて旧許容表（`ade-role-parents-v2`）で複数roleが同時支持した画素（`old_count > 1`）を
+単独roleへ自動昇格させず`conflict`保留を維持する（新たな閾値パラメータは追加しない）。
+既存の`oneformer-region-v1`／`region-policy-v1`／`ade-role-parents-v2`、`region-policy-v2`、
+および可視壁材policyの処理・hashは変更しない。過去runの更新や移行はしない。
 
 | 地表role | 支持するOneFormerモデルID（0始まり） |
 | --- | --- |

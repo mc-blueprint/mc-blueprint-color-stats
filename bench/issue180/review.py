@@ -103,8 +103,9 @@ def _run(session, asset, rid, stage):
 
 
 def _prediction(session, asset, run, prep, version, host, sources):
-    expected_method = (region_policy.METHOD if version == region_policy.VERSION
-                       else region_policy.GROUND_METHOD)
+    expected_method = {v: k for k, v in region_policy.METHOD_VERSIONS.items()}.get(version)
+    if expected_method is None:
+        raise ValueError("未対応のregion-policy版です")
     payload = run.parameters["payload"]
     parameters = {k: v for k, v in run.parameters.items() if k not in {"metrics", "region_policy"}}
     if (payload["method"] != expected_method or segment._digest(parameters) != run.config_hash
@@ -173,6 +174,7 @@ def _render(session, manifest, host):
         raise ValueError("評価標本の件数・番号・層が不正です")
     cards, keys, sources, parents = [], [], {}, set()
     raw_shas = set()
+    new_version = None
     names = json.loads(Path(region_policy.__file__).with_name(
         "oneformer-labels.json").read_text("utf-8"))
     for sample in samples:
@@ -189,9 +191,16 @@ def _render(session, manifest, host):
         prep = _run(session, asset, sample["prep_run_id"], "prep")
         old = _run(session, asset, sample["old_run_id"], "segment")
         new = _run(session, asset, sample["new_run_id"], "segment")
+        sample_new_version = region_policy.METHOD_VERSIONS.get(
+            new.parameters.get("payload", {}).get("method"))
+        if sample_new_version not in region_policy.GROUND_VERSIONS:
+            raise ValueError("新側runはground-evidence v2またはv3である必要があります")
+        if new_version is None:
+            new_version = sample_new_version
+        elif sample_new_version != new_version:
+            raise ValueError("同一manifest内にv2とv3のnew runが混在しています")
         old_data = _prediction(session, asset, old, prep, region_policy.VERSION, host, sources)
-        new_data = _prediction(session, asset, new, prep,
-                               region_policy.GROUND_VERSION, host, sources)
+        new_data = _prediction(session, asset, new, prep, new_version, host, sources)
         if old_data[4:6] != new_data[4:6]:
             raise ValueError("旧新のraw候補・semanticが一致しません")
         fixed = ("models", "threshold", "text_threshold", "seed", "precision", "batch_size",

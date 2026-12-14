@@ -41,7 +41,7 @@ def _configuration(payload):
 
     method = payload["method"]
     components = {"sam2", "dino"}
-    if method in (region_policy.METHOD, region_policy.GROUND_METHOD, visible_wall.METHOD):
+    if method in (*region_policy.METHOD_VERSIONS, visible_wall.METHOD):
         components.add("oneformer")
         if not payload.get("input_run_id") or not payload.get("input_sha256"):
             raise ValueError("新segmentには固定prep runと入力SHAが必要です")
@@ -101,16 +101,12 @@ def _configuration(payload):
         "input_sha256": input_hash,
         "taxonomy_hash": _digest(taxonomy),
     }
-    if method in (region_policy.METHOD, region_policy.GROUND_METHOD, visible_wall.METHOD):
+    if method in (*region_policy.METHOD_VERSIONS, visible_wall.METHOD):
+        version = region_policy.METHOD_VERSIONS.get(method, region_policy.VERSION)
         parameters["region_policy_hash"] = (visible_wall.policy_hash()
                                             if method == visible_wall.METHOD
-                                            else region_policy.policy_hash(
-                                                region_policy.GROUND_VERSION if method
-                                                == region_policy.GROUND_METHOD
-                                                else region_policy.VERSION))
-        parameters["parent_table"] = region_policy.parent_table_reference(
-            region_policy.GROUND_VERSION if method == region_policy.GROUND_METHOD
-            else region_policy.VERSION)
+                                            else region_policy.policy_hash(version))
+        parameters["parent_table"] = region_policy.parent_table_reference(version)
         parameters["transform"] = region_policy.TRANSFORM
     return parameters
 
@@ -153,8 +149,7 @@ def prepare(claim: Claim) -> Prepared:
 
     semantic = None
     exclusion_rows = []
-    if payload["method"] in (region_policy.METHOD, region_policy.GROUND_METHOD,
-                             visible_wall.METHOD):
+    if payload["method"] in (*region_policy.METHOD_VERSIONS, visible_wall.METHOD):
         from colorstats.analyze.segment_models import predict_regions
 
         semantic, rows, metrics = predict_regions(image, payload, parameters)
