@@ -254,7 +254,17 @@ def append(root, record):
         os.fsync(stream.fileno())
 
 
-def run_batch(engine, root, manifest, models, limit):
+def _validate_stages(stages):
+    values = tuple(stages)
+    if not values or any(s not in STAGES for s in values) or len(set(values)) != len(values):
+        raise ValueError("stagesはsegment/shade/colorの重複なし部分列で指定してください")
+    ordered = tuple(s for s in STAGES if s in values)
+    if values != ordered:
+        raise ValueError("stagesはsegment→shade→colorの順序で指定してください")
+    return values
+
+
+def run_batch(engine, root, manifest, models, limit, *, stages=None):
     """対象ジョブだけを既存Workerで実行。停止後も同じmanifestで冪等に再開する。"""
     import fcntl
 
@@ -262,6 +272,9 @@ def run_batch(engine, root, manifest, models, limit):
     from colorstats.analyze.region_policy import METHOD_VERSIONS, OOM_REASON
     from colorstats.analyze.visible_wall import METHOD as WALL_METHOD
 
+    active_stages = _validate_stages(
+        stages if stages is not None else manifest["settings"].get("stages", STAGES)
+    )
     lock = (root / "runner.lock").open("a")
     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     if manifest["implementation"] != implementation():
@@ -273,7 +286,7 @@ def run_batch(engine, root, manifest, models, limit):
     signal.signal(signal.SIGINT, lambda *_: stop.touch())
     batch = segment._hash(root / "manifest.json")
     queue = Queue(engine, timeout=60)
-    handlers = {s: f"colorstats.analyze.{s}" for s in STAGES}
+    handlers = {s: f"colorstats.analyze.{s}" for s in active_stages}
     worker = Worker(queue, handlers, stop)
     invocation = uuid4().hex
     before_path = root / f"{invocation}-before.json"
@@ -308,7 +321,7 @@ def run_batch(engine, root, manifest, models, limit):
                     with Session(engine) as session:
                         _check_policy_reuse(session.get(ProcessingRun, region_run),
                                             manifest["settings"], models=models)
-                for stage in STAGES:
+                for stage in active_stages:
                     if stage == "segment" and row.get("segment_run_id"):
                         continue
                     if stop.exists():
@@ -392,13 +405,16 @@ def run_batch(engine, root, manifest, models, limit):
         lock.close()
 
 
-def report(engine, root, manifest, output):
+def report(engine, root, manifest, output, *, stages=None):
     """成功run・由来・権利・artifactと試行を照合し、新規JSONへ再集計する。"""
     from colorstats.analyze import color
 
+    active_stages = _validate_stages(
+        stages if stages is not None else manifest["settings"].get("stages", STAGES)
+    )
     batch = segment._hash(root / "manifest.json")
     assets = {r["asset_id"]: r for r in manifest["assets"]}
-    stages = {}
+    stages_summary = {}
     violations = []
     artifacts = {}
     successful_assets = {}
@@ -411,11 +427,11 @@ def report(engine, root, manifest, output):
             jobs.extend(session.scalars(select(Job).where(
                 Job.stage == "segment", Job.status == "succeeded", Job.run_id.in_(reused),
             )).all())
-        for stage in STAGES:
+        for stage in active_stages:
             selected = [j for j in jobs if j.stage == stage]
             successful = [j for j in selected if j.status == "succeeded"]
             successful_assets[stage] = {str(j.asset_id) for j in successful}
-            stages[stage] = {
+            stages_summary[stage] = {
                 "jobs": len(selected), "status": dict(Counter(j.status for j in selected)),
                 "attempts": sum(j.attempts for j in selected),
                 "retries": sum(max(0, j.attempts - 1) for j in selected),
@@ -456,16 +472,16 @@ def report(engine, root, manifest, output):
                 for path in run.output_paths.values():
                     p = Path(path)
                     artifacts[path] = segment._hash(p)
-                    stages[stage]["output_bytes"] += p.stat().st_size
+                    stages_summary[stage]["output_bytes"] += p.stat().st_size
                     if p.suffix == ".json":
                         data = json.loads(p.read_text())
-                stages[stage]["input_bytes"] += row["input_bytes"]
-                stages[stage]["successful_run_seconds"] += (
+                stages_summary[stage]["input_bytes"] += row["input_bytes"]
+                stages_summary[stage]["successful_run_seconds"] += (
                     run.finished_at - run.started_at).total_seconds()
                 if stage == "segment":
                     count = session.scalar(text(
                         "SELECT count(*) FROM region WHERE processing_run_id=:id"), {"id": run.id})
-                    stages[stage]["regions"] += count
+                    stages_summary[stage]["regions"] += count
                     if count != len(data["regions"]):
                         violations.append(f"{run.id}:region_count")
                 else:
@@ -475,8 +491,8 @@ def report(engine, root, manifest, output):
                     related = session.scalar(text(
                         "SELECT count(*) FROM relation WHERE processing_run_id=:id"),
                         {"id": run.id})
-                    stages[stage]["part_observations"] += observed
-                    stages[stage]["relations"] += related
+                    stages_summary[stage]["part_observations"] += observed
+                    stages_summary[stage]["relations"] += related
                     if (observed != sum(len(r["observations"]) for r in data["regions"])
                             or related != len(data["relations"])):
                         violations.append(f"{run.id}:observation_count")
@@ -516,13 +532,13 @@ def report(engine, root, manifest, output):
     for path in sorted(root.glob("*-telemetry.jsonl")):
         telemetry.extend(json.loads(line) for line in path.read_text().splitlines())
     io = _process_io_bytes(attempts)
-    completed = successful_assets["color"]
+    completed = successful_assets[active_stages[-1]]
     elapsed = sum(s["elapsed_seconds"] for s in sessions)
     result = {
         "manifest_sha256": batch, "assets": len(assets),
         "sha256_unique": len({r["sha256"] for r in assets.values()}),
         "prep_failed": [r for r in assets.values() if r["prep_status"] == "failed"],
-        "stages": stages, "completed_assets": len(completed),
+        "stages": stages_summary, "completed_assets": len(completed),
         "jobs": [{"asset_id": str(j.asset_id), "stage": j.stage, "job_id": str(j.id),
                   "run_id": str(j.run_id) if j.run_id else None, "status": j.status,
                   "reason": j.failure_reason, "attempts": j.attempts}
@@ -548,7 +564,7 @@ def report(engine, root, manifest, output):
         "input_rejections": [a for a in attempts if a["event"] == "input_rejected"],
         "unclosed_attempts": len({a["token"] for a in attempts if a["event"] == "started"}
                                 - {a["token"] for a in finished}),
-        "quality": manifest["settings"]["quality"],
+        "quality": manifest["settings"].get("quality"),
         "note": "全体colorは完了数に含めない。子ラベルは診断用。和集合統計は後続snapshotで生成。",
     }
     with output.open("x", encoding="utf-8") as stream:
@@ -573,7 +589,13 @@ def main(engine=None):
                         help="freeze時に同じprep入力の成功segmentを固定して再利用")
     parser.add_argument("--settings", type=Path,
                         help="freeze時の設定。新policyは既存の採用設定とは別ファイルで指定")
+    parser.add_argument("--stages",
+                        help="実行・集計対象stageのカンマ区切り（例: segment）。省略時は全3stage")
     args = parser.parse_args()
+    cli_stages = (
+        tuple(s.strip() for s in args.stages.split(",") if s.strip())
+        if args.stages else None
+    )
     root = args.root.resolve()
     root.mkdir(parents=True, exist_ok=True)
     (root / "outputs").mkdir(exist_ok=True)
@@ -586,11 +608,19 @@ def main(engine=None):
         else:
             manifest = json.loads((root / "manifest.json").read_text())
             if args.action == "run":
-                run_batch(engine, root, manifest, args.models.resolve(), args.limit)
+                if cli_stages is None:
+                    run_batch(engine, root, manifest, args.models.resolve(), args.limit)
+                else:
+                    run_batch(engine, root, manifest, args.models.resolve(), args.limit,
+                              stages=cli_stages)
             else:
                 if args.output is None:
                     parser.error("report には新規 --output が必要です")
-                result = report(engine, root, manifest, args.output)
+                result = (
+                    report(engine, root, manifest, args.output)
+                    if cli_stages is None
+                    else report(engine, root, manifest, args.output, stages=cli_stages)
+                )
                 if result["violations"]:
                     raise ValueError(f"report integrity violations: {len(result['violations'])}")
     finally:
