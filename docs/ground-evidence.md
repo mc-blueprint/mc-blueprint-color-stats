@@ -43,6 +43,22 @@ ProcessingRun・artifactに含める。新版のclass-info識別はJSON内容で
 #181は木／岩の候補生成、prompt／モデル比較、岩表面の独立した支持根拠を担当する。
 共有するconstrainと対応表の変更は#180の確定commit後に行い、既存版を上書きしない。
 
+## Issue #181 の v4 バリアントと候補モデル識別
+
+`v4` 系は以下の 5 版を追加し、既存 `v1`/`v2`/`v3`/可視壁材の処理・対応表・`policy_hash` および既存 `tiny` モデルの `config_hash` は不変に保つ。
+
+| method | version | 親対応表 | `mountain`/`hill` 非競合 `tree` 救済 |
+| --- | --- | --- | --- |
+| `oneformer-ground-evidence-v4-tree` | `region-policy-v4-tree` | `ade-role-parents-v3` | 有効（`[16, 68]` 限定） |
+| `oneformer-ground-evidence-v4-rock-face` | `region-policy-v4-rock-face` | `ade-role-parents-v4-face`（`rock_face: [34]`） | 無効 |
+| `oneformer-ground-evidence-v4-rock-both` | `region-policy-v4-rock-both` | `ade-role-parents-v4-both`（`rock_face/rock_scree: [34]`） | 無効 |
+| `oneformer-ground-evidence-v4-full-face` | `region-policy-v4-full-face` | `ade-role-parents-v4-face` | 有効（`[16, 68]` 限定） |
+| `oneformer-ground-evidence-v4-full-both` | `region-policy-v4-full-both` | `ade-role-parents-v4-both` | 有効（`[16, 68]` 限定） |
+
+- `tree` 救済有効版では、親 role 単位（`real_terrain/tree`）で raw 候補を集約し、他親 role の raw 候補が重ならない画素に限り OneFormer `16: mountain` / `68: hill` 上の `tree` を支持する。
+- `v4` 全版で `v3` と同じ旧競合維持（`legacy_conflict_retained_pixels`）と 6 集合完全排他分割を維持する。
+- `segment` は `source.json` が存在する場合に許可一覧（`ALLOWED_REPOSITORIES`）と `license_class == "open"` を検証してリポジトリを識別する。`m3_analysis` の `settings.segment.model_subdirs` は `payload` へ転記せず、モデルディレクトリ解決と再利用照合のみに使う。
+
 ## 評価
 
 合成入力の成功は精度改善の証明ではない。新しい60枚について、ユーザーが各提示領域を

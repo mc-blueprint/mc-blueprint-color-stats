@@ -13,6 +13,10 @@ REPOSITORIES = {
     "sam2": "facebook/sam2.1-hiera-tiny",
     "dino": "IDEA-Research/grounding-dino-tiny",
 }
+ALLOWED_REPOSITORIES = {
+    "sam2": {"facebook/sam2.1-hiera-tiny", "facebook/sam2.1-hiera-base-plus"},
+    "dino": {"IDEA-Research/grounding-dino-tiny", "IDEA-Research/grounding-dino-base"},
+}
 
 
 def _unload():

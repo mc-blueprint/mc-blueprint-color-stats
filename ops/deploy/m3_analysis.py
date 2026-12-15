@@ -43,7 +43,35 @@ def implementation():
     return {str(p.relative_to(ROOT)): segment._hash(p) for p in paths}
 
 
-def _check_policy_reuse(source, settings):
+def _resolve_model_subdirs(settings_segment):
+    raw = settings_segment.get("model_subdirs")
+    if raw is None:
+        return {}
+    if not isinstance(raw, dict):
+        raise ValueError("model_subdirsは辞書で指定してください")
+    subdirs = {}
+    for key, value in raw.items():
+        if (not isinstance(key, str) or not isinstance(value, str)
+                or not value or "/" in value or "\\" in value
+                or value in (".", "..") or Path(value).name != value):
+            raise ValueError("model_subdirsのサブディレクトリ名が不正です")
+        subdirs[key] = value
+    return subdirs
+
+
+def _model_paths(models, components, settings_segment):
+    subdirs = _resolve_model_subdirs(settings_segment)
+    root = Path(models).resolve()
+    paths = {}
+    for name in components:
+        target = (root / subdirs.get(name, name)).resolve()
+        if not target.is_relative_to(root):
+            raise ValueError("model_subdirsがモデルルート外を参照しています")
+        paths[name] = str(target)
+    return paths
+
+
+def _check_policy_reuse(source, settings, *, models=None):
     from colorstats.analyze.region_policy import METHOD_VERSIONS, policy_hash
     from colorstats.analyze.visible_wall import METHOD as WALL_METHOD
     from colorstats.analyze.visible_wall import policy_hash as wall_hash
@@ -56,10 +84,38 @@ def _check_policy_reuse(source, settings):
     payload = source.parameters.get("payload", {})
     expected_hash = (wall_hash() if method == WALL_METHOD
                      else policy_hash(METHOD_VERSIONS[method]))
+    compare_items = {k: v for k, v in settings["segment"].items() if k != "model_subdirs"}
     if (source.parameters.get("region_policy_hash") != expected_hash
-            or any(payload.get(k) != v for k, v in settings["segment"].items())
+            or any(payload.get(k) != v for k, v in compare_items.items())
             or segment.config_hash(payload) != source.config_hash):
         raise ValueError("新policyで旧segmentや異なる入力・モデル・promptは再利用できません")
+    subdirs = _resolve_model_subdirs(settings["segment"])
+    model_paths = payload.get("model_paths", {})
+    source_models = source.parameters.get("models", {})
+    for name in ("sam2", "dino", "oneformer"):
+        expected_subdir = subdirs.get(name, name)
+        actual_path = model_paths.get(name)
+        if not actual_path:
+            raise ValueError("再利用segmentのmodel_pathsが不足しています")
+        actual_resolved = Path(actual_path).resolve()
+        if models is not None:
+            expected_path = (Path(models).resolve() / expected_subdir).resolve()
+            if (not expected_path.is_relative_to(Path(models).resolve())
+                    or actual_resolved != expected_path):
+                raise ValueError(
+                    "新policyで旧segmentや異なる入力・モデル・promptは再利用できません"
+                )
+        elif actual_resolved.name != expected_subdir:
+            raise ValueError("新policyで旧segmentや異なる入力・モデル・promptは再利用できません")
+        if name != "oneformer":
+            source_file = actual_resolved / "source.json"
+            recorded_repo = source_models.get(name, {}).get("repository")
+            if source_file.is_file():
+                meta = json.loads(source_file.read_text("utf-8"))
+                if meta.get("repository") != recorded_repo:
+                    raise ValueError(
+                        "新policyで旧segmentや異なる入力・モデル・promptは再利用できません"
+                    )
 
 
 def freeze(engine, root, asset_ids=None, *, reuse_segments=False, settings_path=None):
@@ -251,7 +307,7 @@ def run_batch(engine, root, manifest, models, limit):
                 if region_run is not None:
                     with Session(engine) as session:
                         _check_policy_reuse(session.get(ProcessingRun, region_run),
-                                            manifest["settings"])
+                                            manifest["settings"], models=models)
                 for stage in STAGES:
                     if stage == "segment" and row.get("segment_run_id"):
                         continue
@@ -261,11 +317,14 @@ def run_batch(engine, root, manifest, models, limit):
                                                           f'{row["asset_id"]}-{stage}.json')}
                     handler = {"segment": segment, "shade": shade, "color": color}[stage]
                     if stage == "segment":
-                        payload.update(manifest["settings"]["segment"])
+                        payload.update({k: v for k, v in manifest["settings"]["segment"].items()
+                                        if k != "model_subdirs"})
                         components = ("sam2", "dino")
                         if payload["method"] in (*METHOD_VERSIONS, WALL_METHOD):
                             components += ("oneformer",)
-                        payload["model_paths"] = {n: str(models / n) for n in components}
+                        payload["model_paths"] = _model_paths(
+                            models, components, manifest["settings"]["segment"]
+                        )
                     else:
                         with Session(engine) as session:
                             payload["regions"] = color.region_inputs(
