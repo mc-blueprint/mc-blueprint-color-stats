@@ -5,13 +5,13 @@ import hashlib
 import html
 import io
 import json
-import os
 import re
 from collections import Counter, defaultdict
 from html.parser import HTMLParser
 from pathlib import Path
 from statistics import median
 
+from bench.issue181.privacy import assert_no_leakage
 from bench.issue181.spec import (
     POINT_LABEL_RUBRIC,
     POINT_LABELS,
@@ -19,7 +19,6 @@ from bench.issue181.spec import (
     TOTAL_IMAGES,
     TOTAL_POINTS,
 )
-from bench.issue182.sampling import assert_no_identifiers
 from PIL import Image
 
 INTERACTIVE_CSP = (
@@ -102,7 +101,7 @@ def _verify_image_bytes(raw: bytes, expected_sha: str, label: str) -> None:
         img.verify()
 
 
-def validate_interactive_html(html_text: str, bundle_dir) -> int:
+def validate_interactive_html(html_text: str, bundle_dir, *, extra_forbidden_users=()) -> int:
     """計画§3.4.2の対話型HTML専用CSP・外部参照ゼロ・画像SHA整合検査を実施する。
 
     検査通過時は検証済み<img>件数を返し、違反時はValueErrorを送出する。
@@ -128,9 +127,6 @@ def validate_interactive_html(html_text: str, bundle_dir) -> int:
             continue
         if ".." in src or not _REL_IMG_RE.fullmatch(src):
             raise ValueError(f"許可されていない画像srcです: {src}")
-        parts = Path(src).parts
-        if any(part in ("", ".", "..") for part in parts):
-            raise ValueError(f"相対パスに不正なセグメントがあります: {src}")
         resolved = (bundle_root / src).resolve()
         if not resolved.is_relative_to(bundle_root) or not resolved.is_file():
             raise ValueError(f"画像パスがバンドル外または未存在です: {src}")
@@ -139,16 +135,14 @@ def validate_interactive_html(html_text: str, bundle_dir) -> int:
     sanitized = _DATA_URI_INLINE_RE.sub("__DATA_IMAGE_URI__", html_text)
     if _EXTERNAL_REF_RE.search(sanitized):
         raise ValueError("外部プロトコル・プロトコル相対参照・通信APIが検出されました")
-    assert_no_identifiers(sanitized)
-
-    os_user = os.environ.get("USERNAME") or os.environ.get("USER") or ""
-    if len(os_user) >= 3 and re.search(rf"\b{re.escape(os_user)}\b", sanitized, re.IGNORECASE):
-        raise ValueError("HTML内にOSユーザー名が混入しています")
+    assert_no_leakage(sanitized, extra_forbidden_users=extra_forbidden_users)
 
     return len(inspector.images)
 
 
-def _encode_prep_data_uri(prep_bytes: bytes) -> tuple[str, str]:
+def _encode_prep_data_uri(
+    prep_bytes: bytes, *, expected_width: int, expected_height: int
+) -> tuple[str, str]:
     with Image.open(io.BytesIO(prep_bytes)) as img:
         fmt = (img.format or "").upper()
         if fmt == "JPEG":
@@ -157,6 +151,12 @@ def _encode_prep_data_uri(prep_bytes: bytes) -> tuple[str, str]:
             media = "png"
         else:
             raise ValueError(f"prep画像の形式はJPEG/PNGのみ許可されます: {fmt}")
+        if img.size != (expected_width, expected_height):
+            raise ValueError(
+                f"prep実寸{img.size}が指定寸法{(expected_width, expected_height)}と一致しません"
+            )
+        if img.getexif().get(274, 1) != 1:
+            raise ValueError("prep画像のEXIF orientationは1である必要があります")
         img.verify()
     sha = _sha256(prep_bytes)
     uri = f"data:image/{media};base64," + base64.b64encode(prep_bytes).decode("ascii")
@@ -172,7 +172,11 @@ def build_point_review_html(items, bundle_dir, *, title="Issue #181 点サンプ
     img_tags = []
     for item in items:
         display_id = item["display_id"]
-        uri, prep_sha = _encode_prep_data_uri(item["prep_bytes"])
+        uri, prep_sha = _encode_prep_data_uri(
+            item["prep_bytes"],
+            expected_width=int(item["width"]),
+            expected_height=int(item["height"]),
+        )
         raw_rel = item["raw_relpath"]
         raw_sha = item["raw_sha256"]
         img_tags.append(
@@ -269,6 +273,7 @@ const KEY_MAP = {{
 }};
 const answers = {{}};
 let currentIdx = 0;
+let lastRawId = null;
 let activeLabel = "tree";
 let dragging = false;
 const canvas = document.getElementById("canvas");
@@ -326,40 +331,53 @@ function drawCurrent() {{
     ctx.moveTo(pt.x + 0.5, pt.y + 3); ctx.lineTo(pt.x + 0.5, pt.y + 11);
     ctx.stroke();
   }});
-  const rawSlot = document.getElementById("raw-slot");
-  rawSlot.innerHTML = "";
-  const rawImg = document.getElementById("raw-" + item.id);
-  if (rawImg) rawSlot.appendChild(rawImg.cloneNode(true));
+  if (lastRawId !== item.id) {{
+    const rawSlot = document.getElementById("raw-slot");
+    rawSlot.innerHTML = "";
+    const rawImg = document.getElementById("raw-" + item.id);
+    if (rawImg) {{
+      const clone = rawImg.cloneNode(true);
+      clone.removeAttribute("id");
+      rawSlot.appendChild(clone);
+    }}
+    lastRawId = item.id;
+  }}
   updateProgress();
 }}
 
-function drawLoupe(px, py) {{
+function drawLoupe(px, py, snapPt) {{
   const item = ITEMS[currentIdx];
   const img = document.getElementById("prep-" + item.id);
   const off = document.createElement("canvas");
   off.width = item.w; off.height = item.h;
   const octx = off.getContext("2d");
   octx.drawImage(img, 0, 0, item.w, item.h);
-  const sx = Math.max(0, Math.min(item.w - 40, Math.round(px) - 20));
-  const sy = Math.max(0, Math.min(item.h - 40, Math.round(py) - 20));
+  const tx = snapPt ? snapPt.x : Math.max(0, Math.min(item.w - 1, Math.floor(px)));
+  const ty = snapPt ? snapPt.y : Math.max(0, Math.min(item.h - 1, Math.floor(py)));
+  const lw = Math.min(40, item.w);
+  const lh = Math.min(40, item.h);
+  const sx = Math.max(0, Math.min(item.w - lw, tx - Math.floor(lw / 2)));
+  const sy = Math.max(0, Math.min(item.h - lh, ty - Math.floor(lh / 2)));
   lctx.imageSmoothingEnabled = false;
   lctx.clearRect(0, 0, 160, 160);
-  lctx.drawImage(off, sx, sy, 40, 40, 0, 0, 160, 160);
+  lctx.drawImage(off, sx, sy, lw, lh, 0, 0, 160, 160);
+  const scaleX = 160 / lw;
+  const scaleY = 160 / lh;
   lctx.strokeStyle = "#ff0000";
-  lctx.strokeRect((px - sx) * 4, (py - sy) * 4, 4, 4);
+  lctx.strokeRect((tx - sx) * scaleX, (ty - sy) * scaleY, scaleX, scaleY);
 }}
 
 function hitPoint(ev) {{
   const rect = canvas.getBoundingClientRect();
   const x = (ev.clientX - rect.left) * (canvas.width / rect.width);
   const y = (ev.clientY - rect.top) * (canvas.height / rect.height);
-  drawLoupe(x, y);
   const item = ITEMS[currentIdx];
   let best = null; let bestD = 144;
   item.points.forEach((pt) => {{
     const d = (pt.x - x) * (pt.x - x) + (pt.y - y) * (pt.y - y);
     if (d <= bestD) {{ bestD = d; best = pt; }}
   }});
+  drawLoupe(x, y, best);
   return best;
 }}
 
@@ -502,7 +520,7 @@ def summarize_point_truth(
             "passed": guard_passed,
         },
     }
-    return assert_no_identifiers(summary)
+    return assert_no_leakage(summary)
 
 
 def build_region_review_html(
