@@ -68,3 +68,27 @@ ProcessingRun・artifactに含める。新版のclass-info識別はJSON内容で
 
 誤採用を増やさないことに加え、正しい採択を保留へ落とした分を欠測として報告する。
 単に全領域をvoidにして合格としない。実標本の評価までは未評価とし、PRを作成しない。
+
+## Issue #181 評価結果（48 枚・1,200 点＋最終領域ブラインド目視）
+
+事前固定計画（`plan_sha256: cc95e024999bdc86d0b19c103c5efbc75f1e3e1c1873185f9be8483f7f8f30a2`、計画変更 01/02 凍結済み、基準変更なし）に基づき、独立な 48 枚（6 層×8 枚、1,200 点）で `C0`〜`C3` × 6 方針のアブレーションとブラインド最終領域目視（重複排除 81 ユニット／展開 108 レコード）を実施した。
+
+- **最終判定**：`PASS_TREE_ONLY`（段階採用：木軸のみ採用、岩面・崩石は `v3` 空支持に据置き）
+- **採用構成**：`C1 / P0`（`oneformer-ground-evidence-v3` / `region-policy-v3` / `policy_hash: beb66f73550cc8ad683a90d6194202ac10cc61410c5e081447cc591967cf2a27`、既存 `tiny` 重み維持）
+  - 変更 prompt（4 ラベル、他 16 ラベルは現行既定値）：`vegetation_tree_canopy="trees and forest foliage"`、`tree_trunk="tree trunk and branches"`、`rock_face="bare rock cliff face"`、`rock_scree="scree gravel and loose boulders"`
+  - `configs/segment_stats.yaml` は #122 P6 契約維持のため変更しない。`ops.deploy.m3_analysis` の別設定 freeze/run で指定する。
+
+| 項目 | `C0 / P0`（ベースライン） | `C1 / P0`（採用） | 判定 |
+| --- | --- | --- | --- |
+| G1（完全性・曖昧上限） | 1,200 点（曖昧 46 <= 240、木正例 195、非木 959）、目視 81 ユニット（曖昧 0 <= 16） | 同左 | PASS |
+| 軸 T：木 点被覆（保守的） | 74/195 (37.95%) | 91/195 (46.67%, +8.72 pt >= +8.0 pt) | PASS |
+| 軸 T：木 点 FPR（保守的） | 9/959 (0.94%) | 10/959 (1.04%, +0.10 pt <= +1.0 pt) | PASS |
+| 軸 T：画像別診断（25 枚） | — | 改善 7 / 不変 17 / 悪化 1、95% CI `[+1.36%, +19.67%]` | 参考 |
+| G2：`tree` 領域誤り数（全層非増加） | 4/27（正答率 85.19%） | 1/27（正答率 96.30%） | PASS |
+| G2：監視 6 role 全体誤り数（全 role・全層非増加） | 11/54（正答率 79.63%） | 8/54（正答率 85.19%） | PASS |
+| G3：`mountain`/`hill` 上の岩採択 | 0 画素 | 0 画素 | PASS |
+| G4：安全条件・既存正例退行 | — | 退行 2 <= 3 | PASS |
+| 軸 R：岩面採択回復 | 0/0 | 0/0（`P0` 据置き） | 未達（据置き） |
+
+- **所見**：`C1` prompt により `tree` 正例 195 点の `raw_miss` が `51 → 33` に減少し、`v3` 方針・`tiny` 重みのまま木軸を達成した。一方、`rock_face` 正例 243 点は raw 候補が 210 点（86.4%）を捉えたものの OneFormer `34: rock, stone` の被覆が 4.94% に留まり 81.48% が `16: mountain` / `68: hill` に吸収された（`coarse_support = 191`）ため未達・据置きとした。
+- **v4 5 版・モデル識別の保持**：本番 DB に append-only 登録した評価 192 run の再現性・監査性を維持するため、`v4` 5 版と `C3` モデル識別コードは保持する（既存 `v1`/`v2`/`v3`/`visible_wall` の `policy_hash` と `tiny` の `config_hash` は不変）。
