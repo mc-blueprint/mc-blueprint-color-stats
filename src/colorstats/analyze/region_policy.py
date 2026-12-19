@@ -15,11 +15,35 @@ GROUND_METHOD = "oneformer-ground-evidence-v2"
 GROUND_VERSION = "region-policy-v2"
 GROUND_V3_METHOD = "oneformer-ground-evidence-v3"
 GROUND_V3_VERSION = "region-policy-v3"
-GROUND_VERSIONS = (GROUND_VERSION, GROUND_V3_VERSION)
+V4_TREE_METHOD = "oneformer-ground-evidence-v4-tree"
+V4_TREE_VERSION = "region-policy-v4-tree"
+V4_ROCK_FACE_METHOD = "oneformer-ground-evidence-v4-rock-face"
+V4_ROCK_FACE_VERSION = "region-policy-v4-rock-face"
+V4_ROCK_BOTH_METHOD = "oneformer-ground-evidence-v4-rock-both"
+V4_ROCK_BOTH_VERSION = "region-policy-v4-rock-both"
+V4_FULL_FACE_METHOD = "oneformer-ground-evidence-v4-full-face"
+V4_FULL_FACE_VERSION = "region-policy-v4-full-face"
+V4_FULL_BOTH_METHOD = "oneformer-ground-evidence-v4-full-both"
+V4_FULL_BOTH_VERSION = "region-policy-v4-full-both"
+V4_VERSIONS = (
+    V4_TREE_VERSION,
+    V4_ROCK_FACE_VERSION,
+    V4_ROCK_BOTH_VERSION,
+    V4_FULL_FACE_VERSION,
+    V4_FULL_BOTH_VERSION,
+)
+V4_TREE_RESCUE_VERSIONS = (V4_TREE_VERSION, V4_FULL_FACE_VERSION, V4_FULL_BOTH_VERSION)
+LEGACY_CONFLICT_VERSIONS = (GROUND_V3_VERSION, *V4_VERSIONS)
+GROUND_VERSIONS = (GROUND_VERSION, GROUND_V3_VERSION, *V4_VERSIONS)
 METHOD_VERSIONS = {
     METHOD: VERSION,
     GROUND_METHOD: GROUND_VERSION,
     GROUND_V3_METHOD: GROUND_V3_VERSION,
+    V4_TREE_METHOD: V4_TREE_VERSION,
+    V4_ROCK_FACE_METHOD: V4_ROCK_FACE_VERSION,
+    V4_ROCK_BOTH_METHOD: V4_ROCK_BOTH_VERSION,
+    V4_FULL_FACE_METHOD: V4_FULL_FACE_VERSION,
+    V4_FULL_BOTH_METHOD: V4_FULL_BOTH_VERSION,
 }
 OOM_REASON = "region-policy-v1 GPU_OOM"
 REPOSITORY = "shi-labs/oneformer_ade20k_swin_large"
@@ -33,6 +57,12 @@ TRANSFORM = {"shortest_edge": 640, "longest_edge": 2560, "batch_size": 1,
 
 PARENT_TABLE = json.loads(Path(__file__).with_name("region-parents-v2.json").read_text("utf-8"))
 GROUND_TABLE = json.loads(Path(__file__).with_name("region-parents-v3.json").read_text("utf-8"))
+V4_FACE_TABLE = json.loads(
+    Path(__file__).with_name("region-parents-v4-face.json").read_text("utf-8")
+)
+V4_BOTH_TABLE = json.loads(
+    Path(__file__).with_name("region-parents-v4-both.json").read_text("utf-8")
+)
 ALLOW = PARENT_TABLE["allow"]
 PARENTS = {**dict.fromkeys(("wall_main", "wall_secondary", "gable_wall"), "real_building/wall"),
            **dict.fromkeys(("vegetation_tree_canopy", "tree_trunk"), "real_terrain/tree")}
@@ -50,16 +80,32 @@ def policy_hash(version=VERSION):
                                       Path(__file__).with_name(
                                           "oneformer-classes.json").read_text("utf-8")))),
             "versions": {"transformers": "4.57.6", "torch": "2.11.0"}}
-    if version == GROUND_V3_VERSION:
+    if version in LEGACY_CONFLICT_VERSIONS:
         spec["legacy_parent_table"] = parent_table_reference(VERSION)
+    if version in V4_TREE_RESCUE_VERSIONS:
+        spec["conditional_tree_support"] = {
+            "classes": [16, 68],
+            "require_no_other_role_raw": True,
+            "aggregation": "parent_role",
+        }
     return _digest(spec)
+
+
+def _parent_table(version=VERSION):
+    if version == VERSION:
+        return PARENT_TABLE
+    if version in (GROUND_VERSION, GROUND_V3_VERSION, V4_TREE_VERSION):
+        return GROUND_TABLE
+    if version in (V4_ROCK_FACE_VERSION, V4_FULL_FACE_VERSION):
+        return V4_FACE_TABLE
+    if version in (V4_ROCK_BOTH_VERSION, V4_FULL_BOTH_VERSION):
+        return V4_BOTH_TABLE
+    raise ValueError("未対応のregion-policy版です")
 
 
 def parent_table_reference(version=VERSION):
     """粗いsemantic親と部位候補の対応表を版とSHAで識別する。"""
-    if version not in (VERSION, GROUND_VERSION, GROUND_V3_VERSION):
-        raise ValueError("未対応のregion-policy版です")
-    table = GROUND_TABLE if version in GROUND_VERSIONS else PARENT_TABLE
+    table = _parent_table(version)
     return {"version": table["version"], "sha256": _digest(table)}
 
 
@@ -102,8 +148,7 @@ def constrain(class_map, rows, labels, *, version=VERSION):
     if (class_map.ndim != 2 or not np.issubdtype(class_map.dtype, np.integer)
             or np.any((class_map < 0) | (class_map >= 150))):
         raise ValueError("semantic mapは0〜149の整数モデルIDで指定してください")
-    parent_table_reference(version)
-    allow = GROUND_TABLE["allow"] if version in GROUND_VERSIONS else ALLOW
+    allow = _parent_table(version)["allow"]
     coarse = np.zeros(class_map.shape, dtype=bool)
     masks = {}
     raw = np.zeros(class_map.shape, dtype=bool)
@@ -112,14 +157,31 @@ def constrain(class_map, rows, labels, *, version=VERSION):
         role = PARENTS.get(label, domain + label)
         masks.setdefault(role, np.zeros(class_map.shape, dtype=bool))
     legacy_masks = ({role: np.zeros(class_map.shape, dtype=bool) for role in masks}
-                    if version == GROUND_V3_VERSION else None)
+                    if version in LEGACY_CONFLICT_VERSIONS else None)
+    tree_rescue = version in V4_TREE_RESCUE_VERSIONS
+    validated = []
+    raw_by_role = ({role: np.zeros(class_map.shape, dtype=bool) for role in masks}
+                   if tree_rescue else None)
     for label, mask, _ in rows:
         if label not in labels or mask.dtype != np.bool_ or mask.shape != class_map.shape:
             raise ValueError("候補maskのラベル・寸法・型が不正です")
         raw |= mask
         domain = "real_terrain/" if label in TERRAIN else "real_building/"
         role = PARENTS.get(label, domain + label)
+        if raw_by_role is not None:
+            raw_by_role[role] |= mask
+        validated.append((label, role, mask))
+    other_non_tree_raw = None
+    if raw_by_role is not None:
+        other_non_tree_raw = np.zeros(class_map.shape, dtype=bool)
+        for role, role_raw in raw_by_role.items():
+            if role != "real_terrain/tree":
+                other_non_tree_raw |= role_raw
+    mountain_hill = np.isin(class_map, [16, 68]) if tree_rescue else None
+    for label, role, mask in validated:
         supported = np.isin(class_map, allow.get(label, []))
+        if tree_rescue and role == "real_terrain/tree":
+            supported = supported | (mountain_hill & ~other_non_tree_raw)
         if version in GROUND_VERSIONS:
             legacy_supported = np.isin(class_map, ALLOW.get(label, []))
             coarse |= mask & legacy_supported & ~supported
@@ -153,7 +215,7 @@ def constrain(class_map, rows, labels, *, version=VERSION):
                "semantic_pixels": {key: int(reasons[key].sum()) for key in ("sky", "person")},
                "void_pixels": int((~effective).sum()),
                "missing_roles": sorted(role for role, mask in masks.items() if not mask.any())}
-    if version == GROUND_V3_VERSION:
+    if version in LEGACY_CONFLICT_VERSIONS:
         metrics["legacy_conflict_retained_pixels"] = int(retained_conflict.sum())
     return masks, reasons, metrics
 
@@ -230,7 +292,7 @@ def load_masks(payload):
     expected_hash = visible_wall.policy_hash() if visible else policy_hash(version)
     if payload.get("mask_path") or payload.get("person_mask"):
         raise ValueError("新policyに別のmaskを重ねず、新segment runへ固定してください")
-    if (policy["version"] not in (VERSION, GROUND_VERSION, GROUND_V3_VERSION, visible_wall.VERSION)
+    if (policy["version"] not in (*METHOD_VERSIONS.values(), visible_wall.VERSION)
             or policy["policy_hash"] != expected_hash
             or policy.get("parent_table") != parent_table_reference(version)
             or policy["run_id"] != str(payload["region_run_id"])

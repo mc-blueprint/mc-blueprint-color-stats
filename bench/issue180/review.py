@@ -193,7 +193,10 @@ def _render(session, manifest, host):
         new = _run(session, asset, sample["new_run_id"], "segment")
         sample_new_version = region_policy.METHOD_VERSIONS.get(
             new.parameters.get("payload", {}).get("method"))
-        if sample_new_version not in region_policy.GROUND_VERSIONS:
+        if sample_new_version not in (
+            region_policy.GROUND_VERSION,
+            region_policy.GROUND_V3_VERSION,
+        ):
             raise ValueError("新側runはground-evidence v2またはv3である必要があります")
         if new_version is None:
             new_version = sample_new_version

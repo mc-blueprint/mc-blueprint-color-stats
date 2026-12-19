@@ -13,7 +13,7 @@ from PIL import Image
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from colorstats.analyze.segment_models import REPOSITORIES, predict
+from colorstats.analyze.segment_models import ALLOWED_REPOSITORIES, REPOSITORIES, predict
 from colorstats.queue.core import Claim, RunInfo
 from colorstats.queue.worker import Prepared
 from colorstats.rights import LICENSES
@@ -86,8 +86,23 @@ def _configuration(payload):
         )
         if not any(item.suffix == ".safetensors" for item in files):
             raise ValueError(f"{name}の公式safetensors重みがありません")
+        source_file = path / "source.json"
+        if source_file.is_file():
+            try:
+                source = json.loads(source_file.read_text("utf-8"))
+            except (json.JSONDecodeError, UnicodeDecodeError) as error:
+                raise ValueError(f"{name}のsource.jsonが不正です") from error
+            if not isinstance(source, dict):
+                raise ValueError(f"{name}のsource.jsonはJSONオブジェクトが必要です")
+            if "license_class" in source and source["license_class"] != "open":
+                raise ValueError(f"{name}のlicense_classはopenが必要です")
+            repository = source.get("repository")
+            if not isinstance(repository, str) or repository not in ALLOWED_REPOSITORIES[name]:
+                raise ValueError(f"{name}のrepositoryが許可一覧にありません")
+        else:
+            repository = REPOSITORIES[name]
         models[name] = {
-            "repository": REPOSITORIES[name],
+            "repository": repository,
             "license_class": "open",
             "files": {item.name: _hash(item) for item in files},
         }
