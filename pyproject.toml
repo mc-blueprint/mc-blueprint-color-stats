@@ -14,7 +14,7 @@ dependencies = [
   "alembic>=1.13,<2",
   "jsonschema>=4.23,<5",
   "duckdb==1.4.3",
-  "mcblueprint @ git+https://github.com/mc-blueprint/mc-blueprint@6ece64ae40b5b2e3b23e0b566135eb0d7c8d5774",
+  "mc-blueprint @ git+https://github.com/mc-blueprint/mc-blueprint@35173055db7046eb21ef1d0a379e8dcc1c8429a3",
   "ImageHash>=4.3,<5",
   "Pillow>=11,<13",
   "colour-science>=0.4.6,<0.5",

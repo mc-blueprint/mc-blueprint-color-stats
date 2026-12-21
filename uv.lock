@@ -607,6 +607,18 @@ wheels = [
 ]
 
 [[package]]
+name = "mc-blueprint"
+version = "0.1.0"
+source = { git = "https://github.com/mc-blueprint/mc-blueprint?rev=35173055db7046eb21ef1d0a379e8dcc1c8429a3#35173055db7046eb21ef1d0a379e8dcc1c8429a3" }
+dependencies = [
+    { name = "jsonschema" },
+    { name = "nbtlib" },
+    { name = "numpy" },
+    { name = "pyfastnoiselite" },
+    { name = "pyyaml" },
+]
+
+[[package]]
 name = "mc-blueprint-color-stats"
 version = "0.1.0"
 source = { editable = "." }
@@ -616,7 +628,7 @@ dependencies = [
     { name = "duckdb" },
     { name = "imagehash" },
     { name = "jsonschema" },
-    { name = "mcblueprint" },
+    { name = "mc-blueprint" },
     { name = "opencv-python-headless" },
     { name = "pillow" },
     { name = "psycopg", extra = ["binary"] },
@@ -644,7 +656,7 @@ requires-dist = [
     { name = "duckdb", specifier = "==1.4.3" },
     { name = "imagehash", specifier = ">=4.3,<5" },
     { name = "jsonschema", specifier = ">=4.23,<5" },
-    { name = "mcblueprint", git = "https://github.com/mc-blueprint/mc-blueprint?rev=6ece64ae40b5b2e3b23e0b566135eb0d7c8d5774" },
+    { name = "mc-blueprint", git = "https://github.com/mc-blueprint/mc-blueprint?rev=35173055db7046eb21ef1d0a379e8dcc1c8429a3" },
     { name = "opencv-python-headless", specifier = ">=4.13,<5" },
     { name = "pillow", specifier = ">=11,<13" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.2,<4" },
@@ -660,15 +672,6 @@ provides-extras = ["gpu"]
 dev = [
     { name = "pytest", specifier = ">=8.0" },
     { name = "ruff", specifier = ">=0.5" },
-]
-
-[[package]]
-name = "mcblueprint"
-version = "0.1.0"
-source = { git = "https://github.com/mc-blueprint/mc-blueprint?rev=6ece64ae40b5b2e3b23e0b566135eb0d7c8d5774#6ece64ae40b5b2e3b23e0b566135eb0d7c8d5774" }
-dependencies = [
-    { name = "jsonschema" },
-    { name = "nbtlib" },
 ]
 
 [[package]]
@@ -1098,6 +1101,30 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/5d/0f/62113dc6b1df65983a1f2fc816c04b1edfa22f2ae9d4abee74ed267f4a96/psycopg_binary-3.3.6-cp315-cp315-musllinux_1_2_riscv64.whl", hash = "sha256:c7753871eb57e6a5f4646f6168590c6653073dea5e9e720b201c8875332df4c8", size = 4027121, upload-time = "2026-09-18T13:22:38.334Z" },
     { url = "https://files.pythonhosted.org/packages/5d/d5/cf0cbd1ea5a7d8167fe2c6953efde19101f7b193bd61a23e6d622ad6854c/psycopg_binary-3.3.6-cp315-cp315-musllinux_1_2_x86_64.whl", hash = "sha256:303732e798fe6729f8e12021b9c96107df8e95ecec4dd487c67b98ec2a59435e", size = 4336388, upload-time = "2026-09-18T13:22:45.576Z" },
     { url = "https://files.pythonhosted.org/packages/98/33/e2a5b36edf8aa422f6fa4b894756eb33dc93b36df5f65121280bb8b929c4/psycopg_binary-3.3.6-cp315-cp315-win_amd64.whl", hash = "sha256:2f122603f36050937982abf9668d8bc4769a79f7c93a65013b1c49f1cab7b56b", size = 3756154, upload-time = "2026-09-18T13:22:51.283Z" },
+]
+
+[[package]]
+name = "pyfastnoiselite"
+version = "0.0.7"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "numpy" },
+]
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ab/09/b57e228ded268c561192ada0616368e05d882f2f4559846df6533a0336e4/pyfastnoiselite-0.0.7-cp312-cp312-macosx_10_13_x86_64.whl", hash = "sha256:323cd4796b3b406a8095d03c61e0d2eb0e2f5b894ae696cf21fabfa7fc16bb0a", size = 106366, upload-time = "2025-12-07T11:40:41.621Z" },
+    { url = "https://files.pythonhosted.org/packages/69/6c/77963be0bd6cd3f9dd52a4439988d8279a96ffc0278177e6d6fd93a38fa2/pyfastnoiselite-0.0.7-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:2f391c5c0b727e3132cf3c5f09d4dab7c5a464f60af7f0bc3b5cda855e4914cb", size = 97741, upload-time = "2025-12-07T11:40:42.785Z" },
+    { url = "https://files.pythonhosted.org/packages/88/ec/ff0faaacc52b40e596142e93e4a313d5cc147e0621d144f9992a460f08f1/pyfastnoiselite-0.0.7-cp312-cp312-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:3b2012085ec56936903cba0dd83a2e1bbd9c853a40b0924377efaafbcfff2c15", size = 619215, upload-time = "2025-12-07T11:40:44.368Z" },
+    { url = "https://files.pythonhosted.org/packages/68/f7/9b91c4eeace4db8b2b9a756e2a4e981378f14f4ad8c8daf0ac5631a54aa7/pyfastnoiselite-0.0.7-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:98fd99f11b2e0d1f918976f633d49977c896b948552e58034e1e606af7d875ad", size = 632771, upload-time = "2025-12-07T11:40:46.138Z" },
+    { url = "https://files.pythonhosted.org/packages/5e/a8/a8af80b162d74173212583ff136a265abafc4d59755915bcaa38bd223cc1/pyfastnoiselite-0.0.7-cp312-cp312-musllinux_1_2_aarch64.whl", hash = "sha256:4d6169506d3dd1df2d90e89d80ed9dc97575c531b6e410da4a1655d76c134472", size = 1568566, upload-time = "2025-12-07T11:40:47.437Z" },
+    { url = "https://files.pythonhosted.org/packages/6b/5a/ea8dcb55cfa7372c682ac345e555f6b2764930a1f5dfb7b1b46e25b15ed7/pyfastnoiselite-0.0.7-cp312-cp312-musllinux_1_2_x86_64.whl", hash = "sha256:38c879e8a27687a5c726ce3b1fc6ff1dac3a11f0e1cb98f2d443f1568b0a73af", size = 1637053, upload-time = "2025-12-07T11:40:48.809Z" },
+    { url = "https://files.pythonhosted.org/packages/ae/fa/d21b4060d6377512d6798c109a5bfb7c6ab242882be023f2d628493a37bd/pyfastnoiselite-0.0.7-cp312-cp312-win_amd64.whl", hash = "sha256:caedb539fe02b5ec180917583be70b21fd7ee9abdd636c0496bf3cb4646ed2fc", size = 96459, upload-time = "2025-12-07T11:40:50.489Z" },
+    { url = "https://files.pythonhosted.org/packages/73/18/793730c59081cf4c428d9e026afb7a52fd5570f50cb765ac3d51dced8cbb/pyfastnoiselite-0.0.7-cp313-cp313-macosx_10_13_x86_64.whl", hash = "sha256:b9fff9e05ae2b807e70786cf1e37a45f47ded0e124fe6a8424c5e3e4a624942d", size = 103741, upload-time = "2025-12-07T11:40:51.613Z" },
+    { url = "https://files.pythonhosted.org/packages/bc/30/4319f3f7c816815404acb7fefe97837d8103031c8226d5382a632609ac35/pyfastnoiselite-0.0.7-cp313-cp313-macosx_11_0_arm64.whl", hash = "sha256:69998a75ff27848832efd24a034d3b2e3aa8fff9a2dd58b9c4477c028064874c", size = 96114, upload-time = "2025-12-07T11:40:53.057Z" },
+    { url = "https://files.pythonhosted.org/packages/d8/ec/53b81ce1ea297cb2d4af8102f03db147ffb2852397293099fcaa5b8a2d31/pyfastnoiselite-0.0.7-cp313-cp313-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:7d88a5e1df8cf78f103e5bcaa6a31e921ad03edb2b3afcfd2a674f4f69e14bd3", size = 612653, upload-time = "2025-12-07T11:40:54.638Z" },
+    { url = "https://files.pythonhosted.org/packages/36/db/46c5e605a08f33946ef8d3c50d9a1fddbf4582b30b5fc44031dc7f4a452d/pyfastnoiselite-0.0.7-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:157577976a131815d521573a69107c2db914179ddede3ebeb202f5aaf687e039", size = 627450, upload-time = "2025-12-07T11:40:55.988Z" },
+    { url = "https://files.pythonhosted.org/packages/7c/0c/8c58f7be55c6568d8a056b7680b38f1b0a70b4237c452fab7cc04678a697/pyfastnoiselite-0.0.7-cp313-cp313-musllinux_1_2_aarch64.whl", hash = "sha256:ccd928d2cec0072ebd58922ca09e117389677ad49707ff7004730b4e786c9c25", size = 1565581, upload-time = "2025-12-07T11:40:57.396Z" },
+    { url = "https://files.pythonhosted.org/packages/30/4b/d78dff87473e0586c101f4761c568939669b12e0b271bcf617ee3ec6da24/pyfastnoiselite-0.0.7-cp313-cp313-musllinux_1_2_x86_64.whl", hash = "sha256:5e9d753a723968524e4428f78d324c72cc3798edffb7565723893b866c2530b1", size = 1635781, upload-time = "2025-12-07T11:40:58.986Z" },
+    { url = "https://files.pythonhosted.org/packages/d9/1d/2580419cb1090262dccf0be431e4810f64b97c94688df0113c9feb98b168/pyfastnoiselite-0.0.7-cp313-cp313-win_amd64.whl", hash = "sha256:4362d2502b9f99b1ed7a11916e6faffdec43a8da8e3ddbc0278c5e5e89207bfc", size = 96162, upload-time = "2025-12-07T11:41:00.325Z" },
 ]
 
 [[package]]
