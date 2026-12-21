@@ -1,9 +1,13 @@
-"""M4公開schemaが確定するまでの配布allowlistと拒否回帰の受け口。"""
+"""配布allowlist・正本配色パックv1境界検証と停止台帳照合の受け口。"""
+
+from __future__ import annotations
 
 import json
 import math
 import uuid
+from collections.abc import Mapping
 from importlib.resources import files
+from typing import Any
 
 from jsonschema import Draft202012Validator
 
@@ -31,3 +35,25 @@ def validate_public(payload, *, session, selection):
         source = session.get(Source, asset.source_id)
         if source.policy.get("attribution_required"):
             raise ValueError("必要帰属のM4 schemaが未確定のため公開を保留します")
+
+
+def validate_colorpack_boundary(
+    payload_or_text: str | Mapping[str, Any],
+    *,
+    session: Any = None,
+    selection: Mapping[str, Any] | None = None,
+):
+    """正本配色パックv1をparse_colorpack・D15配布境界・停止台帳ロック内で検証する。"""
+    from colorstats.pack.validate import validate_colorpack_json, validate_colorpack_payload
+
+    if isinstance(payload_or_text, str):
+        return validate_colorpack_json(
+            payload_or_text,
+            session=session,
+            selection=selection,
+        )
+    return validate_colorpack_payload(
+        payload_or_text,
+        session=session,
+        selection=selection,
+    )
