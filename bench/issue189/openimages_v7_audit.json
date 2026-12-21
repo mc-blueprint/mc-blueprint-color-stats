@@ -1,0 +1,47 @@
+{
+  "datasets": {
+    "open_images_v7": {
+      "dataset": "open_images_v7",
+      "eligible_images": 1910098,
+      "exclusion_reason_counts": {},
+      "license_counts": {
+        "cc-by-2.0": 1910098
+      },
+      "segmentation_class_count": 350,
+      "segmented_eligible_images": 997947,
+      "segmented_eligible_subjects": 60241,
+      "stats": {
+        "area_excluded_annotations": 462315,
+        "indoor_excluded_images": 8638,
+        "materials": {
+          "plant": {
+            "gate_passed": true,
+            "n": 27973,
+            "nEff": 708.525087,
+            "subjects": 8326
+          }
+        },
+        "role_materials": {
+          "vegetation_low:plant": {
+            "gate_passed": true,
+            "n": 27973,
+            "nEff": 708.525087,
+            "subjects": 8326
+          }
+        },
+        "roles": {
+          "vegetation_low": {
+            "gate_passed": true,
+            "n": 27973,
+            "nEff": 708.525087,
+            "subjects": 8326
+          }
+        }
+      },
+      "total_images": 1910098,
+      "total_segmentation_masks": 2785498
+    }
+  },
+  "taxonomy_version": "0.1.0",
+  "vocabulary_version": "1.0.0"
+}
