@@ -1,0 +1,360 @@
+taxonomy_version: "0.1.0"
+vocabulary_version: "1.0.0"
+selection_status: "selected_with_offline_attribution_join"
+selected_dataset: "coco_stuff_164k"
+gate_thresholds:
+  min_subjects: 10
+  min_n_eff: 10.0
+  min_area_ratio: 0.01
+
+datasets:
+  coco_stuff_164k:
+    status: "selected_primary_with_openimages_v7_offline_attribution_join"
+    allowed_licenses:
+      - cc0
+      - pd
+      - pdm
+      - cc-by-1.0
+      - cc-by-2.0
+      - cc-by-2.5
+      - cc-by-3.0
+      - cc-by-4.0
+    annotation_license: "cc-by-4.0"
+    attribution_join:
+      mode: "offline_flickr_photo_id_join"
+      source_dataset: "open_images_v7"
+      metadata_license: "cc-by-4.0"
+      require_license_match: true
+      external_api_calls: false
+    provenance:
+      dataLicense: "cc-by-4.0"
+      attributions:
+        - source: "COCO Consortium"
+          author: "COCO Consortium"
+          license: "cc-by-4.0"
+          url: "https://cocodataset.org/"
+        - source: "COCO-Stuff"
+          author: "Holger Caesar, Jasper Uijlings, Vittorio Ferrari"
+          license: "cc-by-4.0"
+          url: "https://github.com/nightrome/cocostuff"
+        - source: "Open Images V7"
+          author: "Google LLC"
+          license: "cc-by-4.0"
+          url: "https://storage.googleapis.com/openimages/web/index.html"
+    min_area_ratio: 0.01
+    indoor_indicator_classes:
+      - bed
+      - blender
+      - blanket
+      - cabinet
+      - carpet
+      - ceiling-other
+      - ceiling-tile
+      - couch
+      - cupboard
+      - curtain
+      - desk-stuff
+      - dining table
+      - hair drier
+      - laptop
+      - microwave
+      - mirror-stuff
+      - oven
+      - pillow
+      - refrigerator
+      - rug
+      - sink
+      - toilet
+      - toaster
+      - toothbrush
+      - towel
+      - tv
+      - window-blind
+    class_mapping:
+      # 建築部位（10役割対応・材質は根拠あるもののみ設定）
+      wall-brick:
+        part: wall_main
+        role: wall_main
+        material: brick
+      wall-concrete:
+        part: wall_main
+        role: wall_main
+        material: concrete
+      wall-stone:
+        part: wall_main
+        role: wall_main
+        material: stone
+      wall-wood:
+        part: wall_main
+        role: wall_main
+        material: wood
+      wall-panel:
+        part: wall_secondary
+        role: wall_secondary
+        material: null
+      wall-tile:
+        part: wall_secondary
+        role: wall_secondary
+        material: null
+      wall-other:
+        part: wall_main
+        role: wall_main
+        material: null
+      roof:
+        part: roof_surface
+        role: roof
+        material: null
+      floor-stone:
+        part: floor_visible
+        role: floor
+        material: stone
+      floor-wood:
+        part: floor_visible
+        role: floor
+        material: wood
+      floor-marble:
+        part: floor_visible
+        role: floor
+        material: null
+      floor-tile:
+        part: floor_visible
+        role: floor
+        material: null
+      floor-other:
+        part: floor_visible
+        role: floor
+        material: null
+      stairs:
+        part: stairs_entry
+        role: foundation
+        material: null
+      pavement:
+        part: path
+        role: path
+        material: null
+      road:
+        part: path
+        role: path
+        material: null
+      # 部位語彙には存在するがcolorpack-vocabulary 1.0.0の10役割には含まれないもの
+      railing:
+        part: railing
+        role: null
+        material: null
+      fence:
+        part: fence
+        role: null
+        material: null
+      door-stuff:
+        part: door
+        role: null
+        material: null
+      window-other:
+        part: window_glass
+        role: null
+        material: glass
+      light:
+        part: light_fixture
+        role: null
+        material: light
+      # 地形ラベル（taxonomy/terrain.yaml 0.1.0）
+      dirt:
+        terrain: ground_soil
+        role: null
+        material: soil
+      mud:
+        terrain: ground_soil
+        role: null
+        material: soil
+      grass:
+        terrain: ground_grass
+        role: null
+        material: plant
+      rock:
+        terrain: rock_face
+        role: null
+        material: stone
+      gravel:
+        terrain: rock_scree
+        role: null
+        material: stone
+      sand:
+        terrain: sand
+        role: null
+        material: sand
+      snow:
+        terrain: snow_ice
+        role: null
+        material: ice_snow
+      river:
+        terrain: water
+        role: null
+        material: liquid
+      sea:
+        terrain: water
+        role: null
+        material: liquid
+      water-other:
+        terrain: water
+        role: null
+        material: liquid
+      bush:
+        terrain: vegetation_low
+        role: null
+        material: plant
+      moss:
+        terrain: vegetation_low
+        role: null
+        material: plant
+      plant-other:
+        terrain: vegetation_low
+        role: null
+        material: plant
+      tree:
+        terrain: vegetation_tree_canopy
+        role: null
+        material: plant
+      # 除外クラス（建物全体・屋内専用・非建築）
+      building-other:
+        excluded: true
+        exclude_reason: "coarse_whole_structure"
+      house:
+        excluded: true
+        exclude_reason: "coarse_whole_structure"
+      skyscraper:
+        excluded: true
+        exclude_reason: "coarse_whole_structure"
+      bridge:
+        excluded: true
+        exclude_reason: "coarse_whole_structure"
+      ceiling-other:
+        excluded: true
+        exclude_reason: "indoor_only_or_furniture"
+      ceiling-tile:
+        excluded: true
+        exclude_reason: "indoor_only_or_furniture"
+      bed:
+        excluded: true
+        exclude_reason: "indoor_only_or_furniture"
+      couch:
+        excluded: true
+        exclude_reason: "indoor_only_or_furniture"
+      dining table:
+        excluded: true
+        exclude_reason: "indoor_only_or_furniture"
+      toilet:
+        excluded: true
+        exclude_reason: "indoor_only_or_furniture"
+      sink:
+        excluded: true
+        exclude_reason: "indoor_only_or_furniture"
+      refrigerator:
+        excluded: true
+        exclude_reason: "indoor_only_or_furniture"
+      oven:
+        excluded: true
+        exclude_reason: "indoor_only_or_furniture"
+      microwave:
+        excluded: true
+        exclude_reason: "indoor_only_or_furniture"
+      toaster:
+        excluded: true
+        exclude_reason: "indoor_only_or_furniture"
+      tv:
+        excluded: true
+        exclude_reason: "indoor_only_or_furniture"
+      laptop:
+        excluded: true
+        exclude_reason: "indoor_only_or_furniture"
+      cupboard:
+        excluded: true
+        exclude_reason: "indoor_only_or_furniture"
+      cabinet:
+        excluded: true
+        exclude_reason: "indoor_only_or_furniture"
+      desk-stuff:
+        excluded: true
+        exclude_reason: "indoor_only_or_furniture"
+      carpet:
+        excluded: true
+        exclude_reason: "indoor_only_or_furniture"
+      rug:
+        excluded: true
+        exclude_reason: "indoor_only_or_furniture"
+      curtain:
+        excluded: true
+        exclude_reason: "indoor_only_or_furniture"
+      window-blind:
+        excluded: true
+        exclude_reason: "indoor_only_or_furniture"
+      mirror-stuff:
+        excluded: true
+        exclude_reason: "indoor_only_or_furniture"
+      pillow:
+        excluded: true
+        exclude_reason: "indoor_only_or_furniture"
+      blanket:
+        excluded: true
+        exclude_reason: "indoor_only_or_furniture"
+      towel:
+        excluded: true
+        exclude_reason: "indoor_only_or_furniture"
+      sky-other:
+        excluded: true
+        exclude_reason: "out_of_scope_sky"
+      clouds:
+        excluded: true
+        exclude_reason: "out_of_scope_sky"
+      fog:
+        excluded: true
+        exclude_reason: "out_of_scope_sky"
+
+  open_images_v7:
+    status: "rejected_as_primary_used_for_offline_attribution_join"
+    allowed_licenses:
+      - cc0
+      - pd
+      - pdm
+      - cc-by-1.0
+      - cc-by-2.0
+      - cc-by-2.5
+      - cc-by-3.0
+      - cc-by-4.0
+    annotation_license: "cc-by-4.0"
+    provenance:
+      dataLicense: "cc-by-4.0"
+      attributions:
+        - source: "Open Images V7"
+          author: "Google LLC"
+          license: "cc-by-4.0"
+          url: "https://storage.googleapis.com/openimages/web/index.html"
+    min_area_ratio: 0.01
+    indoor_indicator_classes:
+      - Bed
+      - Chest of drawers
+      - Couch
+      - Filing cabinet
+      - Microwave oven
+      - Oven
+      - Shower
+      - Sofa bed
+      - Studio couch
+      - Toilet
+      - Washing machine
+    class_mapping:
+      Lighthouse:
+        excluded: true
+        exclude_reason: "coarse_whole_structure"
+      Skyscraper:
+        excluded: true
+        exclude_reason: "coarse_whole_structure"
+      Door handle:
+        excluded: true
+        exclude_reason: "subcomponent_without_role_mapping"
+      Christmas tree:
+        excluded: true
+        exclude_reason: "indoor_decorative_object"
+      Flower:
+        terrain: vegetation_low
+        role: null
+        material: plant

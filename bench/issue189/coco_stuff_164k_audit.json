@@ -1,0 +1,1353 @@
+{
+  "datasets": {
+    "coco_stuff_164k": {
+      "attribution_pending": {
+        "author_clustering_available": false,
+        "candidate_images": 20327,
+        "combined_with_eligible_images": 20797,
+        "combined_with_eligible_stats": {
+          "area_excluded_annotations": 72132,
+          "evaluated_images": 20796,
+          "indoor_excluded_images": 6909,
+          "materials": {
+            "brick": {
+              "gate_passed": true,
+              "n": 499,
+              "nEff": 499.0,
+              "subjects": 499
+            },
+            "concrete": {
+              "gate_passed": true,
+              "n": 1410,
+              "nEff": 1410.0,
+              "subjects": 1410
+            },
+            "glass": {
+              "gate_passed": true,
+              "n": 686,
+              "nEff": 686.0,
+              "subjects": 686
+            },
+            "ice_snow": {
+              "gate_passed": true,
+              "n": 1087,
+              "nEff": 1087.0,
+              "subjects": 1087
+            },
+            "light": {
+              "gate_passed": true,
+              "n": 145,
+              "nEff": 145.0,
+              "subjects": 145
+            },
+            "liquid": {
+              "gate_passed": true,
+              "n": 1767,
+              "nEff": 1767.0,
+              "subjects": 1767
+            },
+            "plant": {
+              "gate_passed": true,
+              "n": 7212,
+              "nEff": 7212.0,
+              "subjects": 7212
+            },
+            "sand": {
+              "gate_passed": true,
+              "n": 681,
+              "nEff": 681.0,
+              "subjects": 681
+            },
+            "soil": {
+              "gate_passed": true,
+              "n": 1420,
+              "nEff": 1420.0,
+              "subjects": 1420
+            },
+            "stone": {
+              "gate_passed": true,
+              "n": 1056,
+              "nEff": 1056.0,
+              "subjects": 1056
+            },
+            "wood": {
+              "gate_passed": true,
+              "n": 423,
+              "nEff": 423.0,
+              "subjects": 423
+            }
+          },
+          "outdoor_images": 13887,
+          "qualified_building_role_images": 6046,
+          "qualified_role_or_terrain_images": 11813,
+          "qualified_target_images": 12001,
+          "qualified_terrain_images": 9290,
+          "role_materials": {
+            "floor:stone": {
+              "gate_passed": true,
+              "n": 134,
+              "nEff": 134.0,
+              "subjects": 134
+            },
+            "floor:wood": {
+              "gate_passed": true,
+              "n": 146,
+              "nEff": 146.0,
+              "subjects": 146
+            },
+            "ground_grass:plant": {
+              "gate_passed": true,
+              "n": 3305,
+              "nEff": 3305.0,
+              "subjects": 3305
+            },
+            "ground_soil:soil": {
+              "gate_passed": true,
+              "n": 1420,
+              "nEff": 1420.0,
+              "subjects": 1420
+            },
+            "rock_face:stone": {
+              "gate_passed": true,
+              "n": 416,
+              "nEff": 416.0,
+              "subjects": 416
+            },
+            "rock_scree:stone": {
+              "gate_passed": true,
+              "n": 377,
+              "nEff": 377.0,
+              "subjects": 377
+            },
+            "sand:sand": {
+              "gate_passed": true,
+              "n": 681,
+              "nEff": 681.0,
+              "subjects": 681
+            },
+            "snow_ice:ice_snow": {
+              "gate_passed": true,
+              "n": 1087,
+              "nEff": 1087.0,
+              "subjects": 1087
+            },
+            "vegetation_low:plant": {
+              "gate_passed": true,
+              "n": 1829,
+              "nEff": 1829.0,
+              "subjects": 1829
+            },
+            "vegetation_tree_canopy:plant": {
+              "gate_passed": true,
+              "n": 5551,
+              "nEff": 5551.0,
+              "subjects": 5551
+            },
+            "wall_main:brick": {
+              "gate_passed": true,
+              "n": 499,
+              "nEff": 499.0,
+              "subjects": 499
+            },
+            "wall_main:concrete": {
+              "gate_passed": true,
+              "n": 1410,
+              "nEff": 1410.0,
+              "subjects": 1410
+            },
+            "wall_main:stone": {
+              "gate_passed": true,
+              "n": 206,
+              "nEff": 206.0,
+              "subjects": 206
+            },
+            "wall_main:wood": {
+              "gate_passed": true,
+              "n": 294,
+              "nEff": 294.0,
+              "subjects": 294
+            },
+            "water:liquid": {
+              "gate_passed": true,
+              "n": 1767,
+              "nEff": 1767.0,
+              "subjects": 1767
+            }
+          },
+          "roles": {
+            "floor": {
+              "gate_passed": true,
+              "n": 793,
+              "nEff": 793.0,
+              "subjects": 793
+            },
+            "foundation": {
+              "gate_passed": true,
+              "n": 205,
+              "nEff": 205.0,
+              "subjects": 205
+            },
+            "ground_grass": {
+              "gate_passed": true,
+              "n": 3305,
+              "nEff": 3305.0,
+              "subjects": 3305
+            },
+            "ground_soil": {
+              "gate_passed": true,
+              "n": 1420,
+              "nEff": 1420.0,
+              "subjects": 1420
+            },
+            "path": {
+              "gate_passed": true,
+              "n": 3536,
+              "nEff": 3536.0,
+              "subjects": 3536
+            },
+            "rock_face": {
+              "gate_passed": true,
+              "n": 416,
+              "nEff": 416.0,
+              "subjects": 416
+            },
+            "rock_scree": {
+              "gate_passed": true,
+              "n": 377,
+              "nEff": 377.0,
+              "subjects": 377
+            },
+            "roof": {
+              "gate_passed": true,
+              "n": 431,
+              "nEff": 431.0,
+              "subjects": 431
+            },
+            "sand": {
+              "gate_passed": true,
+              "n": 681,
+              "nEff": 681.0,
+              "subjects": 681
+            },
+            "snow_ice": {
+              "gate_passed": true,
+              "n": 1087,
+              "nEff": 1087.0,
+              "subjects": 1087
+            },
+            "vegetation_low": {
+              "gate_passed": true,
+              "n": 1829,
+              "nEff": 1829.0,
+              "subjects": 1829
+            },
+            "vegetation_tree_canopy": {
+              "gate_passed": true,
+              "n": 5551,
+              "nEff": 5551.0,
+              "subjects": 5551
+            },
+            "wall_main": {
+              "gate_passed": true,
+              "n": 2792,
+              "nEff": 2792.0,
+              "subjects": 2792
+            },
+            "wall_secondary": {
+              "gate_passed": true,
+              "n": 234,
+              "nEff": 234.0,
+              "subjects": 234
+            },
+            "water": {
+              "gate_passed": true,
+              "n": 1767,
+              "nEff": 1767.0,
+              "subjects": 1767
+            }
+          }
+        },
+        "license_counts": {
+          "cc-by-2.0": 20327
+        },
+        "pending_only_stats": {
+          "area_excluded_annotations": 69186,
+          "evaluated_images": 20326,
+          "indoor_excluded_images": 6841,
+          "materials": {
+            "brick": {
+              "gate_passed": true,
+              "n": 488,
+              "nEff": 488.0,
+              "subjects": 488
+            },
+            "concrete": {
+              "gate_passed": true,
+              "n": 1383,
+              "nEff": 1383.0,
+              "subjects": 1383
+            },
+            "glass": {
+              "gate_passed": true,
+              "n": 666,
+              "nEff": 666.0,
+              "subjects": 666
+            },
+            "ice_snow": {
+              "gate_passed": true,
+              "n": 1062,
+              "nEff": 1062.0,
+              "subjects": 1062
+            },
+            "light": {
+              "gate_passed": true,
+              "n": 145,
+              "nEff": 145.0,
+              "subjects": 145
+            },
+            "liquid": {
+              "gate_passed": true,
+              "n": 1712,
+              "nEff": 1712.0,
+              "subjects": 1712
+            },
+            "plant": {
+              "gate_passed": true,
+              "n": 7035,
+              "nEff": 7035.0,
+              "subjects": 7035
+            },
+            "sand": {
+              "gate_passed": true,
+              "n": 657,
+              "nEff": 657.0,
+              "subjects": 657
+            },
+            "soil": {
+              "gate_passed": true,
+              "n": 1346,
+              "nEff": 1346.0,
+              "subjects": 1346
+            },
+            "stone": {
+              "gate_passed": true,
+              "n": 1022,
+              "nEff": 1022.0,
+              "subjects": 1022
+            },
+            "wood": {
+              "gate_passed": true,
+              "n": 407,
+              "nEff": 407.0,
+              "subjects": 407
+            }
+          },
+          "outdoor_images": 13485,
+          "qualified_building_role_images": 5869,
+          "qualified_role_or_terrain_images": 11457,
+          "qualified_target_images": 11643,
+          "qualified_terrain_images": 9040,
+          "role_materials": {
+            "floor:stone": {
+              "gate_passed": true,
+              "n": 129,
+              "nEff": 129.0,
+              "subjects": 129
+            },
+            "floor:wood": {
+              "gate_passed": true,
+              "n": 144,
+              "nEff": 144.0,
+              "subjects": 144
+            },
+            "ground_grass:plant": {
+              "gate_passed": true,
+              "n": 3226,
+              "nEff": 3226.0,
+              "subjects": 3226
+            },
+            "ground_soil:soil": {
+              "gate_passed": true,
+              "n": 1346,
+              "nEff": 1346.0,
+              "subjects": 1346
+            },
+            "rock_face:stone": {
+              "gate_passed": true,
+              "n": 405,
+              "nEff": 405.0,
+              "subjects": 405
+            },
+            "rock_scree:stone": {
+              "gate_passed": true,
+              "n": 366,
+              "nEff": 366.0,
+              "subjects": 366
+            },
+            "sand:sand": {
+              "gate_passed": true,
+              "n": 657,
+              "nEff": 657.0,
+              "subjects": 657
+            },
+            "snow_ice:ice_snow": {
+              "gate_passed": true,
+              "n": 1062,
+              "nEff": 1062.0,
+              "subjects": 1062
+            },
+            "vegetation_low:plant": {
+              "gate_passed": true,
+              "n": 1788,
+              "nEff": 1788.0,
+              "subjects": 1788
+            },
+            "vegetation_tree_canopy:plant": {
+              "gate_passed": true,
+              "n": 5410,
+              "nEff": 5410.0,
+              "subjects": 5410
+            },
+            "wall_main:brick": {
+              "gate_passed": true,
+              "n": 488,
+              "nEff": 488.0,
+              "subjects": 488
+            },
+            "wall_main:concrete": {
+              "gate_passed": true,
+              "n": 1383,
+              "nEff": 1383.0,
+              "subjects": 1383
+            },
+            "wall_main:stone": {
+              "gate_passed": true,
+              "n": 199,
+              "nEff": 199.0,
+              "subjects": 199
+            },
+            "wall_main:wood": {
+              "gate_passed": true,
+              "n": 280,
+              "nEff": 280.0,
+              "subjects": 280
+            },
+            "water:liquid": {
+              "gate_passed": true,
+              "n": 1712,
+              "nEff": 1712.0,
+              "subjects": 1712
+            }
+          },
+          "roles": {
+            "floor": {
+              "gate_passed": true,
+              "n": 776,
+              "nEff": 776.0,
+              "subjects": 776
+            },
+            "foundation": {
+              "gate_passed": true,
+              "n": 199,
+              "nEff": 199.0,
+              "subjects": 199
+            },
+            "ground_grass": {
+              "gate_passed": true,
+              "n": 3226,
+              "nEff": 3226.0,
+              "subjects": 3226
+            },
+            "ground_soil": {
+              "gate_passed": true,
+              "n": 1346,
+              "nEff": 1346.0,
+              "subjects": 1346
+            },
+            "path": {
+              "gate_passed": true,
+              "n": 3420,
+              "nEff": 3420.0,
+              "subjects": 3420
+            },
+            "rock_face": {
+              "gate_passed": true,
+              "n": 405,
+              "nEff": 405.0,
+              "subjects": 405
+            },
+            "rock_scree": {
+              "gate_passed": true,
+              "n": 366,
+              "nEff": 366.0,
+              "subjects": 366
+            },
+            "roof": {
+              "gate_passed": true,
+              "n": 410,
+              "nEff": 410.0,
+              "subjects": 410
+            },
+            "sand": {
+              "gate_passed": true,
+              "n": 657,
+              "nEff": 657.0,
+              "subjects": 657
+            },
+            "snow_ice": {
+              "gate_passed": true,
+              "n": 1062,
+              "nEff": 1062.0,
+              "subjects": 1062
+            },
+            "vegetation_low": {
+              "gate_passed": true,
+              "n": 1788,
+              "nEff": 1788.0,
+              "subjects": 1788
+            },
+            "vegetation_tree_canopy": {
+              "gate_passed": true,
+              "n": 5410,
+              "nEff": 5410.0,
+              "subjects": 5410
+            },
+            "wall_main": {
+              "gate_passed": true,
+              "n": 2725,
+              "nEff": 2725.0,
+              "subjects": 2725
+            },
+            "wall_secondary": {
+              "gate_passed": true,
+              "n": 232,
+              "nEff": 232.0,
+              "subjects": 232
+            },
+            "water": {
+              "gate_passed": true,
+              "n": 1712,
+              "nEff": 1712.0,
+              "subjects": 1712
+            }
+          }
+        }
+      },
+      "dataset": "coco_stuff_164k",
+      "distinct_categories": 172,
+      "eligible_images": 470,
+      "eligible_subjects": 470,
+      "exclusion_reason_counts": {
+        "license_conditions": 102490,
+        "license_not_allowed": 102490,
+        "missing_attribution": 122817,
+        "missing_provenance": 122817
+      },
+      "license_counts": {
+        "cc-by-2.0": 20327,
+        "cc-by-nc-2.0": 17027,
+        "cc-by-nc-nd-2.0": 33598,
+        "cc-by-nc-sa-2.0": 34309,
+        "cc-by-nd-2.0": 6238,
+        "cc-by-sa-2.0": 11318,
+        "pdm": 470
+      },
+      "offline_attribution_join": {
+        "candidate_pending_images": 20327,
+        "candidate_with_flickr_photo_id": 20327,
+        "combined_with_eligible_images": 2682,
+        "combined_with_eligible_stats": {
+          "area_excluded_annotations": 9813,
+          "evaluated_images": 2682,
+          "indoor_excluded_images": 821,
+          "materials": {
+            "brick": {
+              "gate_passed": true,
+              "n": 69,
+              "nEff": 67.056338,
+              "subjects": 68
+            },
+            "concrete": {
+              "gate_passed": true,
+              "n": 192,
+              "nEff": 184.32,
+              "subjects": 188
+            },
+            "glass": {
+              "gate_passed": true,
+              "n": 93,
+              "nEff": 93.0,
+              "subjects": 93
+            },
+            "ice_snow": {
+              "gate_passed": true,
+              "n": 120,
+              "nEff": 110.769231,
+              "subjects": 115
+            },
+            "light": {
+              "gate_passed": true,
+              "n": 10,
+              "nEff": 10.0,
+              "subjects": 10
+            },
+            "liquid": {
+              "gate_passed": true,
+              "n": 200,
+              "nEff": 183.486239,
+              "subjects": 193
+            },
+            "plant": {
+              "gate_passed": true,
+              "n": 893,
+              "nEff": 821.265705,
+              "subjects": 859
+            },
+            "sand": {
+              "gate_passed": true,
+              "n": 88,
+              "nEff": 88.0,
+              "subjects": 88
+            },
+            "soil": {
+              "gate_passed": true,
+              "n": 215,
+              "nEff": 207.286996,
+              "subjects": 211
+            },
+            "stone": {
+              "gate_passed": true,
+              "n": 126,
+              "nEff": 124.03125,
+              "subjects": 125
+            },
+            "wood": {
+              "gate_passed": true,
+              "n": 51,
+              "nEff": 51.0,
+              "subjects": 51
+            }
+          },
+          "outdoor_images": 1861,
+          "qualified_building_role_images": 819,
+          "qualified_role_or_terrain_images": 1535,
+          "qualified_target_images": 1557,
+          "qualified_terrain_images": 1157,
+          "role_materials": {
+            "floor:stone": {
+              "gate_passed": true,
+              "n": 15,
+              "nEff": 15.0,
+              "subjects": 15
+            },
+            "floor:wood": {
+              "gate_passed": true,
+              "n": 14,
+              "nEff": 14.0,
+              "subjects": 14
+            },
+            "ground_grass:plant": {
+              "gate_passed": true,
+              "n": 428,
+              "nEff": 405.274336,
+              "subjects": 418
+            },
+            "ground_soil:soil": {
+              "gate_passed": true,
+              "n": 215,
+              "nEff": 207.286996,
+              "subjects": 211
+            },
+            "rock_face:stone": {
+              "gate_passed": true,
+              "n": 47,
+              "nEff": 47.0,
+              "subjects": 47
+            },
+            "rock_scree:stone": {
+              "gate_passed": true,
+              "n": 50,
+              "nEff": 48.076923,
+              "subjects": 49
+            },
+            "sand:sand": {
+              "gate_passed": true,
+              "n": 88,
+              "nEff": 88.0,
+              "subjects": 88
+            },
+            "snow_ice:ice_snow": {
+              "gate_passed": true,
+              "n": 120,
+              "nEff": 110.769231,
+              "subjects": 115
+            },
+            "vegetation_low:plant": {
+              "gate_passed": true,
+              "n": 231,
+              "nEff": 231.0,
+              "subjects": 231
+            },
+            "vegetation_tree_canopy:plant": {
+              "gate_passed": true,
+              "n": 682,
+              "nEff": 623.490617,
+              "subjects": 654
+            },
+            "wall_main:brick": {
+              "gate_passed": true,
+              "n": 69,
+              "nEff": 67.056338,
+              "subjects": 68
+            },
+            "wall_main:concrete": {
+              "gate_passed": true,
+              "n": 192,
+              "nEff": 184.32,
+              "subjects": 188
+            },
+            "wall_main:stone": {
+              "gate_passed": true,
+              "n": 20,
+              "nEff": 20.0,
+              "subjects": 20
+            },
+            "wall_main:wood": {
+              "gate_passed": true,
+              "n": 37,
+              "nEff": 37.0,
+              "subjects": 37
+            },
+            "water:liquid": {
+              "gate_passed": true,
+              "n": 200,
+              "nEff": 183.486239,
+              "subjects": 193
+            }
+          },
+          "roles": {
+            "floor": {
+              "gate_passed": true,
+              "n": 99,
+              "nEff": 97.039604,
+              "subjects": 98
+            },
+            "foundation": {
+              "gate_passed": true,
+              "n": 30,
+              "nEff": 28.125,
+              "subjects": 29
+            },
+            "ground_grass": {
+              "gate_passed": true,
+              "n": 428,
+              "nEff": 405.274336,
+              "subjects": 418
+            },
+            "ground_soil": {
+              "gate_passed": true,
+              "n": 215,
+              "nEff": 207.286996,
+              "subjects": 211
+            },
+            "path": {
+              "gate_passed": true,
+              "n": 498,
+              "nEff": 429.072664,
+              "subjects": 469
+            },
+            "rock_face": {
+              "gate_passed": true,
+              "n": 47,
+              "nEff": 47.0,
+              "subjects": 47
+            },
+            "rock_scree": {
+              "gate_passed": true,
+              "n": 50,
+              "nEff": 48.076923,
+              "subjects": 49
+            },
+            "roof": {
+              "gate_passed": true,
+              "n": 73,
+              "nEff": 71.053333,
+              "subjects": 72
+            },
+            "sand": {
+              "gate_passed": true,
+              "n": 88,
+              "nEff": 88.0,
+              "subjects": 88
+            },
+            "snow_ice": {
+              "gate_passed": true,
+              "n": 120,
+              "nEff": 110.769231,
+              "subjects": 115
+            },
+            "vegetation_low": {
+              "gate_passed": true,
+              "n": 231,
+              "nEff": 231.0,
+              "subjects": 231
+            },
+            "vegetation_tree_canopy": {
+              "gate_passed": true,
+              "n": 682,
+              "nEff": 623.490617,
+              "subjects": 654
+            },
+            "wall_main": {
+              "gate_passed": true,
+              "n": 355,
+              "nEff": 339.690027,
+              "subjects": 347
+            },
+            "wall_secondary": {
+              "gate_passed": true,
+              "n": 30,
+              "nEff": 28.125,
+              "subjects": 29
+            },
+            "water": {
+              "gate_passed": true,
+              "n": 200,
+              "nEff": 183.486239,
+              "subjects": 193
+            }
+          }
+        },
+        "combined_with_eligible_subjects": 2508,
+        "license_mismatch_skipped": 0,
+        "matched_images": 2212,
+        "matched_license_counts": {
+          "cc-by-2.0": 2212
+        },
+        "matched_only_stats": {
+          "area_excluded_annotations": 6867,
+          "evaluated_images": 2212,
+          "indoor_excluded_images": 753,
+          "materials": {
+            "brick": {
+              "gate_passed": true,
+              "n": 58,
+              "nEff": 56.066667,
+              "subjects": 57
+            },
+            "concrete": {
+              "gate_passed": true,
+              "n": 165,
+              "nEff": 157.369942,
+              "subjects": 161
+            },
+            "glass": {
+              "gate_passed": true,
+              "n": 73,
+              "nEff": 73.0,
+              "subjects": 73
+            },
+            "ice_snow": {
+              "gate_passed": true,
+              "n": 95,
+              "nEff": 85.952381,
+              "subjects": 90
+            },
+            "light": {
+              "gate_passed": true,
+              "n": 10,
+              "nEff": 10.0,
+              "subjects": 10
+            },
+            "liquid": {
+              "gate_passed": true,
+              "n": 145,
+              "nEff": 128.98773,
+              "subjects": 138
+            },
+            "plant": {
+              "gate_passed": true,
+              "n": 716,
+              "nEff": 645.662469,
+              "subjects": 682
+            },
+            "sand": {
+              "gate_passed": true,
+              "n": 64,
+              "nEff": 64.0,
+              "subjects": 64
+            },
+            "soil": {
+              "gate_passed": true,
+              "n": 141,
+              "nEff": 133.42953,
+              "subjects": 137
+            },
+            "stone": {
+              "gate_passed": true,
+              "n": 92,
+              "nEff": 90.042553,
+              "subjects": 91
+            },
+            "wood": {
+              "gate_passed": true,
+              "n": 35,
+              "nEff": 35.0,
+              "subjects": 35
+            }
+          },
+          "outdoor_images": 1459,
+          "qualified_building_role_images": 642,
+          "qualified_role_or_terrain_images": 1179,
+          "qualified_target_images": 1199,
+          "qualified_terrain_images": 907,
+          "role_materials": {
+            "floor:stone": {
+              "gate_passed": true,
+              "n": 10,
+              "nEff": 10.0,
+              "subjects": 10
+            },
+            "floor:wood": {
+              "gate_passed": true,
+              "n": 12,
+              "nEff": 12.0,
+              "subjects": 12
+            },
+            "ground_grass:plant": {
+              "gate_passed": true,
+              "n": 349,
+              "nEff": 326.544236,
+              "subjects": 339
+            },
+            "ground_soil:soil": {
+              "gate_passed": true,
+              "n": 141,
+              "nEff": 133.42953,
+              "subjects": 137
+            },
+            "rock_face:stone": {
+              "gate_passed": true,
+              "n": 36,
+              "nEff": 36.0,
+              "subjects": 36
+            },
+            "rock_scree:stone": {
+              "gate_passed": true,
+              "n": 39,
+              "nEff": 37.097561,
+              "subjects": 38
+            },
+            "sand:sand": {
+              "gate_passed": true,
+              "n": 64,
+              "nEff": 64.0,
+              "subjects": 64
+            },
+            "snow_ice:ice_snow": {
+              "gate_passed": true,
+              "n": 95,
+              "nEff": 85.952381,
+              "subjects": 90
+            },
+            "vegetation_low:plant": {
+              "gate_passed": true,
+              "n": 190,
+              "nEff": 190.0,
+              "subjects": 190
+            },
+            "vegetation_tree_canopy:plant": {
+              "gate_passed": true,
+              "n": 541,
+              "nEff": 483.770248,
+              "subjects": 513
+            },
+            "wall_main:brick": {
+              "gate_passed": true,
+              "n": 58,
+              "nEff": 56.066667,
+              "subjects": 57
+            },
+            "wall_main:concrete": {
+              "gate_passed": true,
+              "n": 165,
+              "nEff": 157.369942,
+              "subjects": 161
+            },
+            "wall_main:stone": {
+              "gate_passed": true,
+              "n": 13,
+              "nEff": 13.0,
+              "subjects": 13
+            },
+            "wall_main:wood": {
+              "gate_passed": true,
+              "n": 23,
+              "nEff": 23.0,
+              "subjects": 23
+            },
+            "water:liquid": {
+              "gate_passed": true,
+              "n": 145,
+              "nEff": 128.98773,
+              "subjects": 138
+            }
+          },
+          "roles": {
+            "floor": {
+              "gate_passed": true,
+              "n": 82,
+              "nEff": 80.047619,
+              "subjects": 81
+            },
+            "foundation": {
+              "gate_passed": true,
+              "n": 24,
+              "nEff": 22.153846,
+              "subjects": 23
+            },
+            "ground_grass": {
+              "gate_passed": true,
+              "n": 349,
+              "nEff": 326.544236,
+              "subjects": 339
+            },
+            "ground_soil": {
+              "gate_passed": true,
+              "n": 141,
+              "nEff": 133.42953,
+              "subjects": 137
+            },
+            "path": {
+              "gate_passed": true,
+              "n": 382,
+              "nEff": 315.852814,
+              "subjects": 353
+            },
+            "rock_face": {
+              "gate_passed": true,
+              "n": 36,
+              "nEff": 36.0,
+              "subjects": 36
+            },
+            "rock_scree": {
+              "gate_passed": true,
+              "n": 39,
+              "nEff": 37.097561,
+              "subjects": 38
+            },
+            "roof": {
+              "gate_passed": true,
+              "n": 52,
+              "nEff": 50.074074,
+              "subjects": 51
+            },
+            "sand": {
+              "gate_passed": true,
+              "n": 64,
+              "nEff": 64.0,
+              "subjects": 64
+            },
+            "snow_ice": {
+              "gate_passed": true,
+              "n": 95,
+              "nEff": 85.952381,
+              "subjects": 90
+            },
+            "vegetation_low": {
+              "gate_passed": true,
+              "n": 190,
+              "nEff": 190.0,
+              "subjects": 190
+            },
+            "vegetation_tree_canopy": {
+              "gate_passed": true,
+              "n": 541,
+              "nEff": 483.770248,
+              "subjects": 513
+            },
+            "wall_main": {
+              "gate_passed": true,
+              "n": 288,
+              "nEff": 272.842105,
+              "subjects": 280
+            },
+            "wall_secondary": {
+              "gate_passed": true,
+              "n": 28,
+              "nEff": 26.133333,
+              "subjects": 27
+            },
+            "water": {
+              "gate_passed": true,
+              "n": 145,
+              "nEff": 128.98773,
+              "subjects": 138
+            }
+          }
+        },
+        "matched_subjects": 2038,
+        "source": "open_images_v7_official_csv"
+      },
+      "stats": {
+        "area_excluded_annotations": 2946,
+        "evaluated_images": 470,
+        "indoor_excluded_images": 68,
+        "materials": {
+          "brick": {
+            "gate_passed": true,
+            "n": 11,
+            "nEff": 11.0,
+            "subjects": 11
+          },
+          "concrete": {
+            "gate_passed": true,
+            "n": 27,
+            "nEff": 27.0,
+            "subjects": 27
+          },
+          "glass": {
+            "gate_passed": true,
+            "n": 20,
+            "nEff": 20.0,
+            "subjects": 20
+          },
+          "ice_snow": {
+            "gate_passed": true,
+            "n": 25,
+            "nEff": 25.0,
+            "subjects": 25
+          },
+          "liquid": {
+            "gate_passed": true,
+            "n": 55,
+            "nEff": 55.0,
+            "subjects": 55
+          },
+          "plant": {
+            "gate_passed": true,
+            "n": 177,
+            "nEff": 177.0,
+            "subjects": 177
+          },
+          "sand": {
+            "gate_passed": true,
+            "n": 24,
+            "nEff": 24.0,
+            "subjects": 24
+          },
+          "soil": {
+            "gate_passed": true,
+            "n": 74,
+            "nEff": 74.0,
+            "subjects": 74
+          },
+          "stone": {
+            "gate_passed": true,
+            "n": 34,
+            "nEff": 34.0,
+            "subjects": 34
+          },
+          "wood": {
+            "gate_passed": true,
+            "n": 16,
+            "nEff": 16.0,
+            "subjects": 16
+          }
+        },
+        "outdoor_images": 402,
+        "qualified_building_role_images": 177,
+        "qualified_role_or_terrain_images": 356,
+        "qualified_target_images": 358,
+        "qualified_terrain_images": 250,
+        "role_materials": {
+          "floor:stone": {
+            "gate_passed": false,
+            "n": 5,
+            "nEff": 5.0,
+            "subjects": 5
+          },
+          "floor:wood": {
+            "gate_passed": false,
+            "n": 2,
+            "nEff": 2.0,
+            "subjects": 2
+          },
+          "ground_grass:plant": {
+            "gate_passed": true,
+            "n": 79,
+            "nEff": 79.0,
+            "subjects": 79
+          },
+          "ground_soil:soil": {
+            "gate_passed": true,
+            "n": 74,
+            "nEff": 74.0,
+            "subjects": 74
+          },
+          "rock_face:stone": {
+            "gate_passed": true,
+            "n": 11,
+            "nEff": 11.0,
+            "subjects": 11
+          },
+          "rock_scree:stone": {
+            "gate_passed": true,
+            "n": 11,
+            "nEff": 11.0,
+            "subjects": 11
+          },
+          "sand:sand": {
+            "gate_passed": true,
+            "n": 24,
+            "nEff": 24.0,
+            "subjects": 24
+          },
+          "snow_ice:ice_snow": {
+            "gate_passed": true,
+            "n": 25,
+            "nEff": 25.0,
+            "subjects": 25
+          },
+          "vegetation_low:plant": {
+            "gate_passed": true,
+            "n": 41,
+            "nEff": 41.0,
+            "subjects": 41
+          },
+          "vegetation_tree_canopy:plant": {
+            "gate_passed": true,
+            "n": 141,
+            "nEff": 141.0,
+            "subjects": 141
+          },
+          "wall_main:brick": {
+            "gate_passed": true,
+            "n": 11,
+            "nEff": 11.0,
+            "subjects": 11
+          },
+          "wall_main:concrete": {
+            "gate_passed": true,
+            "n": 27,
+            "nEff": 27.0,
+            "subjects": 27
+          },
+          "wall_main:stone": {
+            "gate_passed": false,
+            "n": 7,
+            "nEff": 7.0,
+            "subjects": 7
+          },
+          "wall_main:wood": {
+            "gate_passed": true,
+            "n": 14,
+            "nEff": 14.0,
+            "subjects": 14
+          },
+          "water:liquid": {
+            "gate_passed": true,
+            "n": 55,
+            "nEff": 55.0,
+            "subjects": 55
+          }
+        },
+        "roles": {
+          "floor": {
+            "gate_passed": true,
+            "n": 17,
+            "nEff": 17.0,
+            "subjects": 17
+          },
+          "foundation": {
+            "gate_passed": false,
+            "n": 6,
+            "nEff": 6.0,
+            "subjects": 6
+          },
+          "ground_grass": {
+            "gate_passed": true,
+            "n": 79,
+            "nEff": 79.0,
+            "subjects": 79
+          },
+          "ground_soil": {
+            "gate_passed": true,
+            "n": 74,
+            "nEff": 74.0,
+            "subjects": 74
+          },
+          "path": {
+            "gate_passed": true,
+            "n": 116,
+            "nEff": 116.0,
+            "subjects": 116
+          },
+          "rock_face": {
+            "gate_passed": true,
+            "n": 11,
+            "nEff": 11.0,
+            "subjects": 11
+          },
+          "rock_scree": {
+            "gate_passed": true,
+            "n": 11,
+            "nEff": 11.0,
+            "subjects": 11
+          },
+          "roof": {
+            "gate_passed": true,
+            "n": 21,
+            "nEff": 21.0,
+            "subjects": 21
+          },
+          "sand": {
+            "gate_passed": true,
+            "n": 24,
+            "nEff": 24.0,
+            "subjects": 24
+          },
+          "snow_ice": {
+            "gate_passed": true,
+            "n": 25,
+            "nEff": 25.0,
+            "subjects": 25
+          },
+          "vegetation_low": {
+            "gate_passed": true,
+            "n": 41,
+            "nEff": 41.0,
+            "subjects": 41
+          },
+          "vegetation_tree_canopy": {
+            "gate_passed": true,
+            "n": 141,
+            "nEff": 141.0,
+            "subjects": 141
+          },
+          "wall_main": {
+            "gate_passed": true,
+            "n": 67,
+            "nEff": 67.0,
+            "subjects": 67
+          },
+          "wall_secondary": {
+            "gate_passed": false,
+            "n": 2,
+            "nEff": 2.0,
+            "subjects": 2
+          },
+          "water": {
+            "gate_passed": true,
+            "n": 55,
+            "nEff": 55.0,
+            "subjects": 55
+          }
+        }
+      },
+      "total_images": 123287
+    }
+  },
+  "taxonomy_version": "0.1.0",
+  "vocabulary_version": "1.0.0"
+}
