@@ -14,17 +14,27 @@ from colorstats.stats.snapshot import execute
 
 
 def load_quality(path):
-    """固定した評価artifactを照合し、支持済み和集合のメンバーを設定へ取り込む。"""
+    """固定した評価artifactまたはデータセット設定を照合し、支持済み和集合のメンバーを設定へ取り込む。"""
     import hashlib
 
     quality = yaml.safe_load(path.read_text(encoding="utf-8"))
     root = path.resolve().parent.parent
+    if quality.get("segment", {}).get("method") == "dataset-mask-v1":
+        if "supported_by_domain" not in quality or "group_members" not in quality:
+            raise ValueError(
+                "データセット品質設定にsupported_by_domainまたはgroup_membersがありません"
+            )
+        return quality
+    if "evaluation" not in quality:
+        raise ValueError("品質評価artifactのevaluation定義がありません")
     for key in ("plan", "decision", "mapping", "definition"):
         artifact = root / quality["evaluation"][key]
         actual = hashlib.sha256(artifact.read_text(encoding="utf-8").encode()).hexdigest()
         if actual != quality["evaluation"][key + "_sha256"]:
             raise ValueError("品質評価artifactのhashが一致しません")
-    decision = json.loads((root / quality["evaluation"]["decision"]).read_text(encoding="utf-8"))
+    decision = json.loads(
+        (root / quality["evaluation"]["decision"]).read_text(encoding="utf-8")
+    )
     quality["supported_by_domain"] = {
         domain: sorted(set(values["supported"]) & set(quality["quality"]["supported_labels"]))
         for domain, values in decision["domains"].items()

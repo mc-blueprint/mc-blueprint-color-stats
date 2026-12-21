@@ -98,17 +98,23 @@ def region_inputs(session: Session, asset_id, region_run_id) -> list[dict]:
     for region in session.scalars(select(Region).where(
         Region.asset_id == asset.id, Region.processing_run_id == source.id,
     ).order_by(Region.id)):
-        if (region.label_source != kind or region.taxonomy_version != asset.taxonomy_version
-                or region.mask_path is None):
-            raise ValueError("領域の由来・taxonomy・mask_pathが不正です")
-        if kind == "model":
+        if source.stage == "segment":
+            if (region.label_source not in {"model", "human"}
+                    or region.taxonomy_version != asset.taxonomy_version
+                    or region.mask_path is None):
+                raise ValueError("領域の由来・taxonomy・mask_pathが不正です")
             if region.mask_path not in source.output_paths.values():
                 raise ValueError("領域マスクがsegmentの不変出力ではありません")
             path = region.mask_path
+            label_source = region.label_source
         else:
+            if (region.label_source != kind or region.taxonomy_version != asset.taxonomy_version
+                    or region.mask_path is None):
+                raise ValueError("領域の由来・taxonomy・mask_pathが不正です")
             path = str(Path(source.output_paths["masks"]) / region.mask_path)
+            label_source = kind
         records.append({
-            "region_id": str(region.id), "mask_path": path, "label_source": kind,
+            "region_id": str(region.id), "mask_path": path, "label_source": label_source,
             "size": size,
         })
     return records
@@ -161,8 +167,11 @@ def role_observations(payload, *, corrected=None):
 
 
 def _region_mask(row, size):
-    if row["label_source"] == "human":
-        data = json.loads(Path(row["mask_path"]).read_text(encoding="utf-8"))
+    if row["label_source"] not in {"model", "human"}:
+        raise ValueError("未対応の領域由来です")
+    mask_path = Path(row["mask_path"])
+    if row["label_source"] == "human" and mask_path.suffix.lower() == ".json":
+        data = json.loads(mask_path.read_text(encoding="utf-8"))
         if data["format"] != "polygon-pixels-v1":
             raise ValueError("未対応の部位マスク形式です")
         mask = Image.new("L", size)
@@ -170,7 +179,7 @@ def _region_mask(row, size):
                   for x, y in data["points"]]
         ImageDraw.Draw(mask).polygon(points, fill=255)
     else:
-        with Image.open(row["mask_path"]) as image:
+        with Image.open(mask_path) as image:
             if list(image.size) != row["size"]:
                 raise ValueError("segmentマスクの寸法が由来と一致しません")
             mask = image.convert("L").resize(size, Image.Resampling.NEAREST)

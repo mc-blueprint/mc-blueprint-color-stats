@@ -1,0 +1,139 @@
+version: issue190-dataset-v1
+taxonomy_version: "0.1.0"
+vocabulary_version: "1.0.0"
+segment:
+  method: dataset-mask-v1
+  dataset: coco_stuff_164k
+shade:
+  method: none
+quality:
+  label_source: human
+  group_aggregation: mask_union_per_asset
+  supported_labels:
+    - wall_main
+    - gable_wall
+    - wall_secondary
+    - roof_surface
+    - plinth
+    - stairs_entry
+    - floor_visible
+    - path
+    - path_natural
+    - column
+    - beam
+    - half_timber
+    - eave
+    - ridge
+    - gable_trim
+    - cornice
+    - band_course
+    - window_frame
+    - accent_other
+    - ground_soil
+    - ground_grass
+    - rock_face
+    - rock_scree
+    - sand
+    - snow_ice
+    - water
+    - vegetation_low
+    - vegetation_tree_canopy
+  supported_groups:
+    - real_building/foundation
+    - real_building/wall_main
+    - real_building/wall_secondary
+    - real_building/frame
+    - real_building/roof
+    - real_building/trim
+    - real_building/window_frame
+    - real_building/floor
+    - real_building/path
+    - real_building/accent
+    - real_terrain/ground_soil
+    - real_terrain/ground_grass
+    - real_terrain/rock_face
+    - real_terrain/rock_scree
+    - real_terrain/sand
+    - real_terrain/snow_ice
+    - real_terrain/water
+    - real_terrain/vegetation_low
+    - real_terrain/vegetation_tree_canopy
+supported_by_domain:
+  real_building:
+    - wall_main
+    - gable_wall
+    - wall_secondary
+    - roof_surface
+    - plinth
+    - stairs_entry
+    - floor_visible
+    - path
+    - path_natural
+    - column
+    - beam
+    - half_timber
+    - eave
+    - ridge
+    - gable_trim
+    - cornice
+    - band_course
+    - window_frame
+    - accent_other
+  real_terrain:
+    - ground_soil
+    - ground_grass
+    - rock_face
+    - rock_scree
+    - sand
+    - snow_ice
+    - water
+    - vegetation_low
+    - vegetation_tree_canopy
+group_members:
+  real_building/foundation:
+    - plinth
+    - stairs_entry
+  real_building/wall_main:
+    - wall_main
+    - gable_wall
+  real_building/wall_secondary:
+    - wall_secondary
+  real_building/frame:
+    - column
+    - beam
+    - half_timber
+  real_building/roof:
+    - roof_surface
+  real_building/trim:
+    - eave
+    - ridge
+    - gable_trim
+    - cornice
+    - band_course
+  real_building/window_frame:
+    - window_frame
+  real_building/floor:
+    - floor_visible
+  real_building/path:
+    - path
+    - path_natural
+  real_building/accent:
+    - accent_other
+  real_terrain/ground_soil:
+    - ground_soil
+  real_terrain/ground_grass:
+    - ground_grass
+  real_terrain/rock_face:
+    - rock_face
+  real_terrain/rock_scree:
+    - rock_scree
+  real_terrain/sand:
+    - sand
+  real_terrain/snow_ice:
+    - snow_ice
+  real_terrain/water:
+    - water
+  real_terrain/vegetation_low:
+    - vegetation_low
+  real_terrain/vegetation_tree_canopy:
+    - vegetation_tree_canopy

@@ -520,13 +520,14 @@ def _groups(asset, chosen, regions, run, segment, quality):
     size = [segment["parameters"]["metrics"][key] for key in ("width", "height")]
     expected = []
     for row in regions:
-        if (row["label_source"] != "model" or row["taxonomy_version"] != asset["taxonomy_version"]
+        if (row["label_source"] not in {"model", "human"}
+                or row["taxonomy_version"] != asset["taxonomy_version"]
                 or row["mask_path"] is None
                 or row["mask_path"] not in segment["output_paths"].values()):
             raise ValueError("領域の由来・taxonomy・mask_pathが不正です")
         expected.append({
             "region_id": str(row["id"]), "mask_path": row["mask_path"],
-            "label_source": "model", "size": size,
+            "label_source": row["label_source"], "size": size,
         })
     if (payload["regions"] != expected or color.config_hash(payload) != run["config_hash"]):
         raise ValueError("和集合入力の画像・マスク・由来hashが一致しません")
